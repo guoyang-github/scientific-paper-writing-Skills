@@ -71,12 +71,64 @@ python scripts/generate_schematic.py "Complex circuit diagram with op-amp, resis
 
 ### Configuration
 
-Set your OpenRouter API key:
+Model names, provider endpoint, and API key environment variable are all configurable via `scripts/config/ai_models.json`.
+
+**Default (OpenRouter):**
 ```bash
 export OPENROUTER_API_KEY='your_api_key_here'
 ```
 
-Get an API key at: https://openrouter.ai/keys
+**Switching to a domestic provider** (e.g., 阿里云 DashScope):
+Edit `scripts/config/ai_models.json`:
+```json
+{
+  "provider": "dashscope",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "auth_type": "bearer",
+  "env_key_name": "DASHSCOPE_API_KEY",
+  "image_generation_model": "qwen-vl-max",
+  "image_review_model": "qwen-max"
+}
+```
+
+Then set the corresponding key:
+```bash
+export DASHSCOPE_API_KEY='your_key_here'
+```
+
+Supported domestic providers include: 阿里云 DashScope (`qwen-vl-max`), 智谱 AI (`glm-4v-plus`), 硅基流动 SiliconFlow, **Kimi (月之暗面) `kimi-k2`**, **MiniMax `minimax-image-01`**, DeepSeek, etc. The JSON file includes example configurations under `_provider_examples`.
+
+**Kimi (Moonshot) example:**
+```json
+{
+  "provider": "moonshot",
+  "base_url": "https://api.moonshot.cn/v1",
+  "auth_type": "bearer",
+  "env_key_name": "MOONSHOT_API_KEY",
+  "image_generation_model": "kimi-k2",
+  "image_review_model": "kimi-k2"
+}
+```
+Then set:
+```bash
+export MOONSHOT_API_KEY='your_key_here'
+```
+
+**MiniMax example:**
+```json
+{
+  "provider": "minimax",
+  "base_url": "https://api.minimax.chat/v1",
+  "auth_type": "bearer",
+  "env_key_name": "MINIMAX_API_KEY",
+  "image_generation_model": "minimax-image-01",
+  "image_review_model": "minimax-text-01"
+}
+```
+Then set:
+```bash
+export MINIMAX_API_KEY='your_key_here'
+```
 
 ### AI Generation Best Practices
 
@@ -258,7 +310,7 @@ from scripts.generate_schematic_ai import ScientificSchematicGenerator
 
 # Initialize generator
 generator = ScientificSchematicGenerator(
-    api_key="your_openrouter_key",
+    api_key="your_api_key",
     verbose=True
 )
 
@@ -599,11 +651,18 @@ Before submitting diagrams, verify:
 ## Environment Setup
 
 ```bash
-# Required
+# Default: OpenRouter
 export OPENROUTER_API_KEY='your_api_key_here'
 
-# Get key at: https://openrouter.ai/keys
+# For domestic providers, set the key matching config/ai_models.json:
+# export DASHSCOPE_API_KEY='your_key_here'
+# export ZHIPU_API_KEY='your_key_here'
+# export SILICONFLOW_API_KEY='your_key_here'
+# export MOONSHOT_API_KEY='your_key_here'
+# export MINIMAX_API_KEY='your_key_here'
 ```
+
+Provider, model names, and API key environment variable are all configured in `scripts/config/ai_models.json`.
 
 ## Getting Started
 

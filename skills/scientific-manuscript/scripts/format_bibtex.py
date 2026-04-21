@@ -27,12 +27,7 @@ class BibTeXFormatter:
     def parse_bibtex_file(self, filepath: str) -> List[Dict]:
         """
         Parse BibTeX file and extract entries.
-        
-        Args:
-            filepath: Path to BibTeX file
-            
-        Returns:
-            List of entry dictionaries
+        Handles nested braces correctly.
         """
         try:
             with open(filepath, 'r', encoding='utf-8') as f:
@@ -40,39 +35,98 @@ class BibTeXFormatter:
         except Exception as e:
             print(f'Error reading file: {e}', file=sys.stderr)
             return []
-        
+
         entries = []
-        
-        # Match BibTeX entries
-        pattern = r'@(\w+)\s*\{\s*([^,\s]+)\s*,(.*?)\n\}'
-        matches = re.finditer(pattern, content, re.DOTALL | re.IGNORECASE)
-        
-        for match in matches:
-            entry_type = match.group(1).lower()
-            citation_key = match.group(2).strip()
-            fields_text = match.group(3)
-            
-            # Parse fields
+        i = 0
+        while i < len(content):
+            at_pos = content.find('@', i)
+            if at_pos == -1:
+                break
+
+            brace_pos = content.find('{', at_pos)
+            if brace_pos == -1:
+                break
+
+            entry_type = content[at_pos + 1:brace_pos].strip().lower()
+            key_start = brace_pos + 1
+
+            comma_pos = content.find(',', key_start)
+            if comma_pos == -1:
+                i = brace_pos + 1
+                continue
+
+            citation_key = content[key_start:comma_pos].strip()
+            fields_text_start = comma_pos + 1
+
+            depth = 1
+            j = fields_text_start
+            while j < len(content) and depth > 0:
+                if content[j] == '{':
+                    depth += 1
+                elif content[j] == '}':
+                    depth -= 1
+                j += 1
+
+            if depth != 0:
+                i = brace_pos + 1
+                continue
+
+            fields_text = content[fields_text_start:j - 1]
+
             fields = OrderedDict()
-            field_pattern = r'(\w+)\s*=\s*\{([^}]*)\}|(\w+)\s*=\s*"([^"]*)"'
-            field_matches = re.finditer(field_pattern, fields_text)
-            
-            for field_match in field_matches:
-                if field_match.group(1):
-                    field_name = field_match.group(1).lower()
-                    field_value = field_match.group(2)
+            k = 0
+            while k < len(fields_text):
+                while k < len(fields_text) and fields_text[k] in ' \t\n\r,':
+                    k += 1
+                if k >= len(fields_text):
+                    break
+
+                eq_pos = fields_text.find('=', k)
+                if eq_pos == -1:
+                    break
+                field_name = fields_text[k:eq_pos].strip().lower()
+
+                val_start = eq_pos + 1
+                while val_start < len(fields_text) and fields_text[val_start] in ' \t\n\r':
+                    val_start += 1
+
+                if val_start >= len(fields_text):
+                    break
+
+                if fields_text[val_start] == '{':
+                    brace_depth = 1
+                    v = val_start + 1
+                    while v < len(fields_text) and brace_depth > 0:
+                        if fields_text[v] == '{':
+                            brace_depth += 1
+                        elif fields_text[v] == '}':
+                            brace_depth -= 1
+                        v += 1
+                    field_value = fields_text[val_start + 1:v - 1]
+                    k = v
+                elif fields_text[val_start] == '"':
+                    v = val_start + 1
+                    while v < len(fields_text) and fields_text[v] != '"':
+                        v += 1
+                    field_value = fields_text[val_start + 1:v]
+                    k = v + 1
                 else:
-                    field_name = field_match.group(3).lower()
-                    field_value = field_match.group(4)
-                
+                    v = val_start
+                    while v < len(fields_text) and fields_text[v] != ',':
+                        v += 1
+                    field_value = fields_text[val_start:v]
+                    k = v
+
                 fields[field_name] = field_value.strip()
-            
+
             entries.append({
                 'type': entry_type,
                 'key': citation_key,
                 'fields': fields
             })
-        
+
+            i = j
+
         return entries
     
     def format_entry(self, entry: Dict) -> str:

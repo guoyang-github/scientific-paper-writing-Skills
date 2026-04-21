@@ -9,7 +9,7 @@ This script uses a smart iterative refinement approach:
 4. Repeat until quality meets standards (max iterations)
 
 Requirements:
-    - OPENROUTER_API_KEY environment variable
+    - API key for the configured provider (env var name set in config/ai_models.json)
     - requests library
 
 Usage:
@@ -76,6 +76,58 @@ def _load_env_file():
     return False
 
 
+def _get_env_key_name() -> str:
+    """Read env_key_name from config, fallback to OPENROUTER_API_KEY."""
+    config_path = Path(__file__).parent / "config" / "ai_models.json"
+    if config_path.exists():
+        try:
+            with open(config_path, "r", encoding="utf-8") as f:
+                config = json.load(f)
+            return config.get("env_key_name", "OPENROUTER_API_KEY")
+        except Exception:
+            pass
+    return "OPENROUTER_API_KEY"
+
+
+def _load_ai_config(script_dir: Path) -> Dict[str, Any]:
+    """Load AI model configuration from JSON file.
+
+    Looks for config/ai_models.json relative to the script directory.
+    Falls back to defaults if config file is missing or invalid.
+    """
+    config_path = script_dir / "config" / "ai_models.json"
+    defaults = {
+        "provider": "openrouter",
+        "base_url": "https://openrouter.ai/api/v1",
+        "image_generation_model": "google/gemini-2.0-flash-exp:free",
+        "image_review_model": "openai/gpt-4o",
+        "quality_thresholds": {
+            "journal": 8.5,
+            "conference": 8.0,
+            "poster": 7.0,
+            "presentation": 6.5,
+            "report": 7.5,
+            "grant": 8.0,
+            "thesis": 8.0,
+            "preprint": 7.5,
+            "default": 7.5,
+        },
+        "request_timeout": 120,
+        "max_iterations": 2,
+    }
+    if config_path.exists():
+        try:
+            with open(config_path, "r", encoding="utf-8") as f:
+                config = json.load(f)
+            merged = {**defaults, **config}
+            return merged
+        except (json.JSONDecodeError, OSError) as e:
+            print(f"[Warning] Could not load AI config from {config_path}: {e}")
+            print("[Warning] Using default model settings.")
+            return defaults
+    return defaults
+
+
 class ScientificSchematicGenerator:
     """Generate scientific schematics using AI with smart iterative refinement.
     
@@ -83,20 +135,6 @@ class ScientificSchematicGenerator:
     Multiple passes only occur if the generated schematic doesn't meet the
     quality threshold for the target document type.
     """
-    
-    # Quality thresholds by document type (score out of 10)
-    # Higher thresholds for more formal publications
-    QUALITY_THRESHOLDS = {
-        "journal": 8.5,      # Nature, Science, etc. - highest standards
-        "conference": 8.0,   # Conference papers - high standards
-        "poster": 7.0,       # Academic posters - good quality
-        "presentation": 6.5, # Slides/talks - clear but less formal
-        "report": 7.5,       # Technical reports - professional
-        "grant": 8.0,        # Grant proposals - must be compelling
-        "thesis": 8.0,       # Dissertations - formal academic
-        "preprint": 7.5,     # arXiv, etc. - good quality
-        "default": 7.5,      # Default threshold
-    }
     
     # Scientific diagram best practices prompt template
     SCIENTIFIC_DIAGRAM_GUIDELINES = """
@@ -146,61 +184,79 @@ IMPORTANT - NO FIGURE NUMBERS:
     def __init__(self, api_key: Optional[str] = None, verbose: bool = False):
         """
         Initialize the generator.
-        
+
         Args:
-            api_key: OpenRouter API key (or use OPENROUTER_API_KEY env var)
+            api_key: API key for the configured provider (or use env var)
             verbose: Print detailed progress information
         """
-        # Priority: 1) explicit api_key param, 2) environment variable, 3) .env file
-        self.api_key = api_key or os.getenv("OPENROUTER_API_KEY")
-        
-        # If not found in environment, try loading from .env file
-        if not self.api_key:
-            _load_env_file()
-            self.api_key = os.getenv("OPENROUTER_API_KEY")
-        
-        if not self.api_key:
-            raise ValueError(
-                "OPENROUTER_API_KEY not found. Please either:\n"
-                "  1. Set the OPENROUTER_API_KEY environment variable\n"
-                "  2. Add OPENROUTER_API_KEY to your .env file\n"
-                "  3. Pass api_key parameter to the constructor\n"
-                "Get your API key from: https://openrouter.ai/keys"
-            )
-        
         self.verbose = verbose
         self._last_error = None  # Track last error for better reporting
-        self.base_url = "https://openrouter.ai/api/v1"
-        # Nano Banana 2 - Google's advanced image generation model
-        # https://openrouter.ai/google/gemini-3-pro-image-preview
-        self.image_model = "google/gemini-3.1-flash-image-preview"
-        # Gemini 3.1 Pro Preview for quality review - excellent vision and reasoning
-        self.review_model = "google/gemini-3.1-pro-preview"
+
+        # Load AI model configuration from JSON first
+        script_dir = Path(__file__).resolve().parent
+        self.config = _load_ai_config(script_dir)
+
+        self.base_url = self.config.get("base_url", "https://openrouter.ai/api/v1")
+        self.image_model = self.config.get("image_generation_model", "google/gemini-2.0-flash-exp:free")
+        self.review_model = self.config.get("image_review_model", "openai/gpt-4o")
+        self.quality_thresholds = self.config.get("quality_thresholds", {
+            "journal": 8.5, "conference": 8.0, "poster": 7.0,
+            "presentation": 6.5, "report": 7.5, "grant": 8.0,
+            "thesis": 8.0, "preprint": 7.5, "default": 7.5,
+        })
+        self.request_timeout = self.config.get("request_timeout", 120)
+        self.max_iterations = self.config.get("max_iterations", 2)
+
+        # Determine auth configuration
+        self.auth_type = self.config.get("auth_type", "bearer")
+        env_key_name = self.config.get("env_key_name", "OPENROUTER_API_KEY")
+
+        # Priority: 1) explicit api_key param, 2) configured env var, 3) .env file
+        self.api_key = api_key or os.getenv(env_key_name)
+
+        if not self.api_key:
+            _load_env_file()
+            self.api_key = os.getenv(env_key_name)
+
+        if not self.api_key:
+            raise ValueError(
+                f"{env_key_name} not found. Please either:\n"
+                f"  1. Set the {env_key_name} environment variable\n"
+                f"  2. Add {env_key_name} to your .env file\n"
+                f"  3. Pass api_key parameter to the constructor"
+            )
         
     def _log(self, message: str):
         """Log message if verbose mode is enabled."""
         if self.verbose:
             print(f"[{time.strftime('%H:%M:%S')}] {message}")
     
-    def _make_request(self, model: str, messages: List[Dict[str, Any]], 
+    def _make_request(self, model: str, messages: List[Dict[str, Any]],
                      modalities: Optional[List[str]] = None) -> Dict[str, Any]:
         """
-        Make a request to OpenRouter API.
-        
+        Make a request to the configured AI API.
+
         Args:
             model: Model identifier
             messages: List of message dictionaries
             modalities: Optional list of modalities (e.g., ["image", "text"])
-            
+
         Returns:
             API response as dictionary
         """
         headers = {
-            "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
-            "HTTP-Referer": "https://github.com/scientific-writer",
-            "X-Title": "Scientific Schematic Generator"
         }
+
+        auth_type = getattr(self, "auth_type", "bearer")
+        if auth_type == "bearer":
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        elif auth_type == "api_key":
+            headers["api-key"] = self.api_key
+
+        # OpenRouter-specific headers (ignored by other compatible providers)
+        headers.setdefault("HTTP-Referer", "https://github.com/scientific-writer")
+        headers.setdefault("X-Title", "Scientific Schematic Generator")
         
         payload = {
             "model": model,
@@ -446,8 +502,8 @@ IMPORTANT - NO FIGURE NUMBERS:
         image_data_url = self._image_to_base64(image_path)
         
         # Get quality threshold for this document type
-        threshold = self.QUALITY_THRESHOLDS.get(doc_type.lower(), 
-                                                 self.QUALITY_THRESHOLDS["default"])
+        threshold = self.quality_thresholds.get(doc_type.lower(),
+                                                 self.quality_thresholds["default"])
         
         review_prompt = f"""You are an expert reviewer evaluating a scientific diagram for publication quality.
 
@@ -628,8 +684,8 @@ Generate an improved version that addresses all the critique points while mainta
         extension = output_path.suffix or ".png"
         
         # Get quality threshold for this document type
-        threshold = self.QUALITY_THRESHOLDS.get(doc_type.lower(), 
-                                                 self.QUALITY_THRESHOLDS["default"])
+        threshold = self.quality_thresholds.get(doc_type.lower(),
+                                                 self.quality_thresholds["default"])
         
         results = {
             "user_prompt": user_prompt,
@@ -784,31 +840,33 @@ Note: Multiple iterations only occur if quality is BELOW the threshold.
       If the first generation meets the threshold, no extra API calls are made.
 
 Environment:
-  OPENROUTER_API_KEY    OpenRouter API key (required)
+  API key environment variable name is read from config/ai_models.json
+  Default: OPENROUTER_API_KEY
         """
     )
-    
+
     parser.add_argument("prompt", help="Description of the diagram to generate")
-    parser.add_argument("-o", "--output", required=True, 
+    parser.add_argument("-o", "--output", required=True,
                        help="Output image path (e.g., diagram.png)")
     parser.add_argument("--iterations", type=int, default=2,
                        help="Maximum refinement iterations (default: 2, max: 2)")
     parser.add_argument("--doc-type", default="default",
-                       choices=["journal", "conference", "poster", "presentation", 
+                       choices=["journal", "conference", "poster", "presentation",
                                "report", "grant", "thesis", "preprint", "default"],
                        help="Document type for quality threshold (default: default)")
-    parser.add_argument("--api-key", help="OpenRouter API key (or set OPENROUTER_API_KEY)")
+    parser.add_argument("--api-key", help="API key for the configured provider")
     parser.add_argument("-v", "--verbose", action="store_true",
                        help="Verbose output")
-    
+
     args = parser.parse_args()
-    
-    # Check for API key
-    api_key = args.api_key or os.getenv("OPENROUTER_API_KEY")
+
+    # Check for API key using configured env var name
+    env_key_name = _get_env_key_name()
+    api_key = args.api_key or os.getenv(env_key_name)
     if not api_key:
-        print("Error: OPENROUTER_API_KEY environment variable not set")
+        print(f"Error: {env_key_name} environment variable not set")
         print("\nSet it with:")
-        print("  export OPENROUTER_API_KEY='your_api_key'")
+        print(f"  export {env_key_name}='your_api_key'")
         print("\nOr provide via --api-key flag")
         sys.exit(1)
     

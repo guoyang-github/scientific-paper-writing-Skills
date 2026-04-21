@@ -29,10 +29,10 @@ class CitationVerifier:
         Returns (is_valid, metadata)
         """
         try:
-            url = f"https://doi.org/api/handles/{doi}"
-            response = self.session.get(url, timeout=10)
+            url = f"https://doi.org/{doi}"
+            response = self.session.head(url, timeout=10, allow_redirects=True)
 
-            if response.status_code == 200:
+            if response.status_code in (200, 301, 302):
                 # DOI exists, now get metadata from CrossRef
                 metadata = self._get_crossref_metadata(doi)
                 return True, metadata

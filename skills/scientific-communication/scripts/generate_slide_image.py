@@ -23,10 +23,24 @@ Usage:
 """
 
 import argparse
+import json
 import os
 import subprocess
 import sys
 from pathlib import Path
+
+
+def _get_env_key_name() -> str:
+    """Read env_key_name from config, fallback to OPENROUTER_API_KEY."""
+    config_path = Path(__file__).parent / "config" / "ai_models.json"
+    if config_path.exists():
+        try:
+            with open(config_path, "r", encoding="utf-8") as f:
+                config = json.load(f)
+            return config.get("env_key_name", "OPENROUTER_API_KEY")
+        except Exception:
+            pass
+    return "OPENROUTER_API_KEY"
 
 
 def main():
@@ -69,7 +83,7 @@ Examples:
   python generate_slide_image.py "Title: Introduction\\nOverview of deep learning" -o slides/02_intro.png
 
 Environment Variables:
-  OPENROUTER_API_KEY    Required for AI generation
+  API key env var       Configurable via config/ai_models.json (default: OPENROUTER_API_KEY)
         """
     )
     
@@ -81,19 +95,19 @@ Environment Variables:
                        help="Generate just the visual/figure (for PPT workflow)")
     parser.add_argument("--iterations", type=int, default=2,
                        help="Maximum refinement iterations (default: 2, max: 2)")
-    parser.add_argument("--api-key", help="OpenRouter API key (or use OPENROUTER_API_KEY env var)")
+    parser.add_argument("--api-key", help="API key for the configured provider (or use env var)")
     parser.add_argument("-v", "--verbose", action="store_true", help="Verbose output")
-    
+
     args = parser.parse_args()
-    
-    # Check for API key
-    api_key = args.api_key or os.getenv("OPENROUTER_API_KEY")
+
+    # Check for API key using configured env var name
+    env_key_name = _get_env_key_name()
+    api_key = args.api_key or os.getenv(env_key_name)
     if not api_key:
-        print("Error: OPENROUTER_API_KEY environment variable not set")
-        print("\nFor AI generation, you need an OpenRouter API key.")
-        print("Get one at: https://openrouter.ai/keys")
+        print(f"Error: {env_key_name} environment variable not set")
+        print("\nFor AI generation, you need an API key.")
         print("\nSet it with:")
-        print("  export OPENROUTER_API_KEY='your_api_key'")
+        print(f"  export {env_key_name}='your_api_key'")
         print("\nOr use --api-key flag")
         sys.exit(1)
     

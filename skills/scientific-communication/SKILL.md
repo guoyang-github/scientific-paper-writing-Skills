@@ -404,14 +404,17 @@ This skill works synergistically with:
 # Part 5: Resources and References
 
 ### Slides
-- `references/slide_design.md` — Slide design principles and templates
-- `references/presentation_templates.md` — Presentation structure guides
+- `references/slide_design_principles.md` — Slide design principles and templates
+- `references/presentation_structure.md` — Presentation structure guides
 - `scripts/generate_slide_image.py` — Nano Banana Pro slide generation
 - `scripts/slides_to_pdf.py` — Combine slides into PDF
 
 ### Posters
-- `references/poster_templates.md` — LaTeX poster templates
-- `references/latex_poster_guide.md` — Complete LaTeX poster documentation
+- `assets/beamerposter_template.tex` — LaTeX poster template
+- `assets/baposter_template.tex` — baposter LaTeX template
+- `assets/tikzposter_template.tex` — tikzposter LaTeX template
+- `references/latex_poster_packages.md` — LaTeX poster packages guide
+- `references/poster_design_principles.md` — Poster design best practices
 
 ### Paper2All
 - `references/paper2web.md` — Detailed Paper2Web documentation

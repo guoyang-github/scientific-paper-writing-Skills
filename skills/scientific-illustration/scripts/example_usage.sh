@@ -2,7 +2,8 @@
 # Example usage of AI-powered scientific schematic generation
 # 
 # Prerequisites:
-# 1. Set OPENROUTER_API_KEY environment variable
+# 1. Set the API key environment variable configured in config/ai_models.json
+#    (default is OPENROUTER_API_KEY; for domestic providers use DASHSCOPE_API_KEY, etc.)
 # 2. Ensure Python 3.10+ is installed
 # 3. Install requests: pip install requests
 
@@ -14,16 +15,18 @@ echo "Example Usage Demonstrations"
 echo "=========================================="
 echo ""
 
+# Determine configured env key name
+ENV_KEY_NAME=$(python -c "import json,sys; p='scripts/config/ai_models.json'; d='OPENROUTER_API_KEY'; sys.exit(0)" 2>/dev/null && python -c "import json; print(json.load(open('scripts/config/ai_models.json')).get('env_key_name','OPENROUTER_API_KEY'))" 2>/dev/null || echo "OPENROUTER_API_KEY")
+
 # Check for API key
-if [ -z "$OPENROUTER_API_KEY" ]; then
-    echo "❌ Error: OPENROUTER_API_KEY environment variable not set"
+if [ -z "${!ENV_KEY_NAME}" ]; then
+    echo "❌ Error: \$${ENV_KEY_NAME} environment variable not set"
     echo ""
-    echo "Get an API key at: https://openrouter.ai/keys"
-    echo "Then set it with: export OPENROUTER_API_KEY='your_key'"
+    echo "Set it with: export ${ENV_KEY_NAME}='your_key'"
     exit 1
 fi
 
-echo "✓ OPENROUTER_API_KEY is set"
+echo "✓ ${ENV_KEY_NAME} is set"
 echo ""
 
 # Create output directory
