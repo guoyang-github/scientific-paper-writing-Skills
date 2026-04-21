@@ -168,6 +168,9 @@ class PPTXBackend(Backend):
 
     def generate(self, prompt: str, output_path: Path, visual_only: bool = False,
                  iterations: int = 2, verbose: bool = False) -> Dict[str, Any]:
+        if iterations > 1 and verbose:
+            print(f"[PPTX] Note: iterations={iterations} is ignored by the pptx backend")
+
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
 

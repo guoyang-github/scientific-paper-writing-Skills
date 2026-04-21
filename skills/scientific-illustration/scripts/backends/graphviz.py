@@ -153,10 +153,29 @@ class GraphvizBackend(Backend):
 
     def generate(self, prompt: str, output_path: Path, doc_type: str = "default",
                  iterations: int = 2, verbose: bool = False) -> Dict[str, Any]:
+        if doc_type != "default" and verbose:
+            print(f"[Graphviz] Note: doc_type='{doc_type}' is ignored by the graphviz backend")
+        if iterations > 1 and verbose:
+            print(f"[Graphviz] Note: iterations={iterations} is ignored by the graphviz backend")
+
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         diagram_type = self._detect_type(prompt)
         nodes = self._extract_nodes(prompt)
+
+        # If we couldn't infer a meaningful diagram type or extract nodes,
+        # this prompt is likely not suitable for structured Graphviz diagrams.
+        if diagram_type == "block" and len(nodes) < 2:
+            return {
+                "success": False,
+                "error": (
+                    "Prompt does not match any supported structured diagram type. "
+                    "Graphviz backend supports: flowcharts, hierarchies, networks, trees, block diagrams. "
+                    "For free-form or artistic diagrams, use the API backend or LLM Native mode."
+                ),
+                "mode": "graphviz",
+                "fallback_to_spec": True
+            }
 
         if not nodes:
             # Fallback: create a minimal diagram with the prompt as label

@@ -45,9 +45,8 @@ class DeadlineTracker:
         """Add a new deadline."""
         try:
             deadline_date = datetime.strptime(date_str, "%Y-%m-%d")
-        except ValueError:
-            print(f"Error: Date must be in YYYY-MM-DD format", file=sys.stderr)
-            return
+        except ValueError as exc:
+            raise ValueError(f"Date must be in YYYY-MM-DD format, got: {date_str}") from exc
 
         entry = {
             "id": len(self.deadlines) + 1,
@@ -237,17 +236,25 @@ def main():
     tracker = DeadlineTracker(Path(args.data))
 
     if args.command == "add":
-        tracker.add_deadline(
-            args.title,
-            args.date,
-            args.agency,
-            args.desc,
-            args.priority,
-        )
+        try:
+            tracker.add_deadline(
+                args.title,
+                args.date,
+                args.agency,
+                args.desc,
+                args.priority,
+            )
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            sys.exit(1)
     elif args.command == "list":
         tracker.list_deadlines(show_completed=args.all)
     elif args.command == "timeline":
-        tracker.generate_timeline(args.proposal, args.deadline)
+        try:
+            tracker.generate_timeline(args.proposal, args.deadline)
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            sys.exit(1)
     elif args.command == "reminders":
         reminders = tracker.check_reminders()
         if reminders:

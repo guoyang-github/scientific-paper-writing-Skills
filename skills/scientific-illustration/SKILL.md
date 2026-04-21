@@ -1,17 +1,14 @@
 ---
 name: scientific-illustration
-description: Create publication-quality scientific diagrams using Nano Banana 2 AI with smart iterative refinement. Uses Gemini 3.1 Pro Preview for quality review. Only regenerates if quality is below threshold for your document type. Specialized in neural network architectures, system diagrams, flowcharts, biological pathways, and complex scientific visualizations.
-allowed-tools: Read Write Edit Bash
-license: MIT license
-metadata:
-    skill-author: K-Dense Inc.
+description: "Create publication-quality scientific diagrams with auto-detected backend (API, Graphviz, or Spec). Supports flowcharts, neural network architectures, biological pathways, and system diagrams. Three execution modes: LLM Native, External API, and Local Tools."
+allowed-tools: [Read, Write, Edit, Bash]
 ---
 
 # Scientific Illustration
 
 ## Overview
 
-Scientific schematics and diagrams transform complex concepts into clear visual representations for publication. **This skill uses Nano Banana 2 AI for diagram generation with Gemini 3.1 Pro Preview quality review.**
+Scientific schematics and diagrams transform complex concepts into clear visual representations for publication. **This skill uses an auto-detected backend to generate diagrams: External API (if configured), Local Graphviz (if installed), or a Spec JSON fallback.**
 
 **Three Execution Modes (Auto-Selected):**
 
@@ -45,18 +42,41 @@ This skill adapts to your environment automatically. The script detects the best
 
 ## Execution Modes
 
-### Mode 1: LLM Native (Zero Configuration)
+The script selects the best backend automatically. **Priority order:**
 
-**If you (the calling LLM) have image generation capabilities:**
+1. **External API** — If `config/ai_models.json` + API key are configured
+2. **Local Graphviz** — If graphviz is installed (structured diagrams only)
+3. **Spec Fallback** — Generates a task specification JSON for manual processing
 
-You can generate the diagram directly using your own image generation ability, then use the script's auxiliary tools to save and process it.
+**As the calling LLM, follow this decision flow:**
 
-**Recommended workflow:**
-1. Use the optimized prompt template below to generate the image
-2. Save the generated image to the desired output path
-3. Optionally use `scripts/process_image.py` for format conversion or resizing
+```
+Is external API configured (ai_models.json + env var)?
+  YES → Run the script, it will use the API backend automatically
+  NO  → Do you have image generation capabilities?
+          YES → Use LLM Native mode (generate directly, see below)
+          NO  → Run the script, it will use Graphviz or Spec fallback
+```
 
-**Optimized Prompt Template (for LLM image generation):**
+### Mode 1: External API (Requires Configuration)
+
+The script auto-detects API configuration and uses the configured image generation model. This is the **recommended first choice** when available.
+
+**Requirements:**
+1. `scripts/config/ai_models.json` is configured with your provider
+2. The corresponding API key environment variable is set
+
+```bash
+python scripts/generate_schematic.py "diagram description" -o output.png --doc-type journal
+```
+
+### Mode 2: LLM Native (Zero Configuration)
+
+**Use this mode only when no external API is configured AND you (the calling LLM) have image generation capabilities.**
+
+Generate the diagram directly using your own image generation ability, then save to the output path.
+
+**Optimized Prompt Template:**
 ```
 Create a publication-quality scientific diagram with these requirements:
 
@@ -98,25 +118,13 @@ Quality threshold: {8.5|8.0|7.0|etc.}/10
 
 **Self-Review Criteria (if you support vision):**
 Score your generated image 0-10 on:
-1. Scientific Accuracy (0-2) — Correct concepts, notation, relationships
-2. Clarity and Readability (0-2) — Easy to understand, clear hierarchy
-3. Label Quality (0-2) — Complete, readable, consistent labels
-4. Layout and Composition (0-2) — Logical flow, balanced, no overlaps
-5. Professional Appearance (0-2) — Publication-ready quality
+1. Scientific Accuracy (0-2)
+2. Clarity and Readability (0-2)
+3. Label Quality (0-2)
+4. Layout and Composition (0-2)
+5. Professional Appearance (0-2)
 
 If score < threshold for the document type, regenerate with improvements.
-
-### Mode 2: External API (Requires Configuration)
-
-If you do NOT have image generation capabilities, the script can call an external API:
-
-1. Ensure `scripts/config/ai_models.json` is configured with your provider
-2. Set the corresponding API key environment variable
-3. Run the script — it auto-detects the API backend
-
-```bash
-python scripts/generate_schematic.py "diagram description" -o output.png --doc-type journal
-```
 
 ### Mode 3: Local Graphviz (Zero Configuration)
 
@@ -145,7 +153,7 @@ python scripts/generate_schematic.py "diagram description" -o output.png
 
 ## Quick Start: Generate Any Diagram
 
-Create any scientific diagram by simply describing it. Nano Banana 2 handles everything automatically with **smart iteration**:
+Create any scientific diagram by simply describing it. The script auto-detects the best available backend:
 
 ```bash
 # Generate for journal paper (highest quality threshold: 8.5/10)
@@ -162,19 +170,19 @@ python scripts/generate_schematic.py "Complex circuit diagram with op-amp, resis
 ```
 
 **What happens behind the scenes:**
-1. **Generation 1**: Nano Banana 2 creates initial image following scientific diagram best practices
-2. **Review 1**: **Gemini 3.1 Pro Preview** evaluates quality against document-type threshold
-3. **Decision**: If quality >= threshold → **DONE** (no more iterations needed!)
-4. **If below threshold**: Improved prompt based on critique, regenerate
-5. **Repeat**: Until quality meets threshold OR max iterations reached
+1. **Backend Detection**: Script checks for API config, then Graphviz, then falls back to Spec
+2. **Generation**: The selected backend generates the diagram (API calls external model, Graphviz renders DOT, Spec writes JSON)
+3. **LLM Native Mode**: If you (the LLM) have image generation, use the optimized prompt and generate directly
+4. **Output**: PNG image, PPTX slide, or Spec JSON depending on backend
 
-**Smart Iteration Benefits:**
-- ✅ Saves API calls if first generation is good enough
-- ✅ Higher quality standards for journal papers
+**Backend Selection Benefits:**
+- ✅ Zero configuration fallback (Graphviz → Spec)
+- ✅ Higher quality standards for journal papers (via thresholds in spec)
 - ✅ Faster turnaround for presentations/posters
 - ✅ Appropriate quality for each use case
+- ✅ LLM Native mode supports direct generation without external APIs
 
-**Output**: Versioned images plus a detailed review log with quality scores, critiques, and early-stop information.
+**Output**: Image file, or Spec JSON with optimized prompt and quality guidelines.
 
 ### Configuration
 
@@ -283,17 +291,18 @@ This skill should be used when:
 
 ## How to Use This Skill
 
-**Simply describe your diagram in natural language.** Nano Banana 2 generates it automatically:
+**Simply describe your diagram in natural language.** The script generates it using the best available backend:
 
 ```bash
 python scripts/generate_schematic.py "your diagram description" -o output.png
 ```
 
-**That's it!** The AI handles:
+**That's it!** The backend handles:
 - ✓ Layout and composition
 - ✓ Labels and annotations
 - ✓ Colors and styling
-- ✓ Quality review and refinement
+- ✓ Structured diagram generation (Graphviz)
+- ✓ Optimized prompt for LLM generation (Spec)
 - ✓ Publication-ready output
 
 **Works for all diagram types:**
@@ -336,29 +345,25 @@ When using the API backend, the script attempts image generation with retry logi
 ### Python API
 
 ```python
-from scripts.generate_schematic_ai import ScientificSchematicGenerator
+from backends.api import APIBackend
+from pathlib import Path
 
-# Initialize generator
-generator = ScientificSchematicGenerator(
-    api_key="your_api_key",
+# Initialize API backend (requires API key configured)
+backend = APIBackend(Path("scripts"))
+
+# Generate image
+results = backend.generate(
+    prompt="Transformer architecture diagram",
+    output_path=Path("figures/transformer.png"),
+    doc_type="journal",
+    iterations=2,
     verbose=True
 )
 
-# Generate with iterative refinement (max 2 iterations)
-results = generator.generate_iterative(
-    user_prompt="Transformer architecture diagram",
-    output_path="figures/transformer.png",
-    iterations=2
-)
-
 # Access results
-print(f"Final score: {results['final_score']}/10")
-print(f"Final image: {results['final_image']}")
-
-# Review individual iterations
-for iteration in results['iterations']:
-    print(f"Iteration {iteration['iteration']}: {iteration['score']}/10")
-    print(f"Critique: {iteration['critique']}")
+print(f"Success: {results['success']}")
+print(f"Final image: {results.get('final_image')}")
+print(f"Backend used: {results.get('mode')}")
 ```
 
 ### Command-Line Options
@@ -376,11 +381,11 @@ python scripts/generate_schematic.py "diagram" -o out.png --doc-type presentatio
 # Custom max iterations (1-2)
 python scripts/generate_schematic.py "complex diagram" -o diagram.png --iterations 2
 
-# Verbose output (see all API calls and reviews)
+# Verbose output
 python scripts/generate_schematic.py "flowchart" -o flow.png -v
 
-# Provide API key via flag
-python scripts/generate_schematic.py "diagram" -o out.png --api-key "sk-or-v1-..."
+# Force specific backend
+python scripts/generate_schematic.py "diagram" -o out.png --mode graphviz
 
 # Combine options
 python scripts/generate_schematic.py "neural network" -o nn.png --doc-type journal --iterations 2 -v
@@ -537,65 +542,47 @@ python scripts/generate_schematic.py "diagram" -o out.png -v
 ### AI Generation Issues
 
 **Problem**: Overlapping text or elements
-- **Solution**: AI generation automatically handles spacing
-- **Solution**: Increase iterations: `--iterations 2` for better refinement
+- **Solution**: Make your prompt more specific about layout and spacing requirements
+- **Solution**: Increase iterations: `--iterations 2` for better refinement (API mode only)
 
 **Problem**: Elements not connecting properly
 - **Solution**: Make your prompt more specific about connections and layout
-- **Solution**: Increase iterations for better refinement
+- **Solution**: Use directional keywords like "left-to-right", "top-to-bottom", "arrow from A to B"
 
 ### Image Quality Issues
 
 **Problem**: Export quality poor
-- **Solution**: AI generation produces high-quality images automatically
-- **Solution**: Increase iterations for better results: `--iterations 2`
+- **Solution**: Use `--doc-type journal` for higher quality thresholds
+- **Solution**: Increase iterations: `--iterations 2` for better refinement (API mode only)
+- **Solution**: If using Graphviz backend, ensure prompt describes a structured diagram
 
-**Problem**: Elements overlap after generation
-- **Solution**: AI generation automatically handles spacing
-- **Solution**: Increase iterations: `--iterations 2` for better refinement
-- **Solution**: Make your prompt more specific about layout and spacing requirements
+**Problem**: Generated image does not match expectations
+- **Solution**: Make your prompt more specific about components, labels, and visual style
+- **Solution**: Include quantitative details (node counts, dimensions, values)
+- **Solution**: Specify color requirements explicitly in the prompt
 
-### Quality Check Issues
+### Backend Issues
 
-**Problem**: False positive overlap detection
-- **Solution**: Adjust threshold: `detect_overlaps(image_path, threshold=0.98)`
-- **Solution**: Manually review flagged regions in visual report
+**Problem**: "No image generation backend available" (Spec mode output)
+- **Solution**: Set up an external API key (see Configuration section above)
+- **Solution**: Install Graphviz for local structured diagrams: `pip install graphviz` + system package
+- **Solution**: If you are the calling LLM with image generation capabilities, use the optimized prompt in the generated `_spec.json` file to create the image directly
 
-**Problem**: Generated image quality is low
-- **Solution**: AI generation produces high-quality images by default
-- **Solution**: Increase iterations for better results: `--iterations 2`
-
-**Problem**: Colorblind simulation shows poor contrast
-- **Solution**: Switch to Okabe-Ito palette explicitly in code
-- **Solution**: Add redundant encoding (shapes, patterns, line styles)
-- **Solution**: Increase color saturation and lightness differences
-
-**Problem**: High-severity overlaps detected
-- **Solution**: Review overlap_report.json for exact positions
-- **Solution**: Increase spacing in those specific regions
-- **Solution**: Re-run with adjusted parameters and verify again
-
-**Problem**: Visual report generation fails
-- **Solution**: Check Pillow and matplotlib installations
-- **Solution**: Ensure image file is readable: `Image.open(path).verify()`
-- **Solution**: Check sufficient disk space for report generation
+**Problem**: Graphviz backend produces overly simple diagrams
+- **Solution**: Graphviz supports structured diagrams (flowcharts, hierarchies, networks, trees, block diagrams). For complex artistic diagrams, use API backend or LLM Native mode.
+- **Solution**: Include more specific node labels and connection descriptions in your prompt
 
 ### Accessibility Problems
 
 **Problem**: Colors indistinguishable in grayscale
-- **Solution**: Run accessibility checker: `verify_accessibility(image_path)`
-- **Solution**: Add patterns, shapes, or line styles for redundancy
+- **Solution**: Add patterns, shapes, or line styles for redundancy (not just color)
 - **Solution**: Increase contrast between adjacent elements
+- **Solution**: Test by converting the image to grayscale in an image viewer
 
 **Problem**: Text too small when printed
-- **Solution**: Run resolution validator: `validate_resolution(image_path)`
 - **Solution**: Design at final size, use minimum 7-8 pt fonts
-- **Solution**: Check physical dimensions in resolution report
-
-**Problem**: Accessibility checks consistently fail
-- **Solution**: Review accessibility_report.json for specific failures
-- **Solution**: Increase color contrast by at least 20%
-- **Solution**: Test with actual grayscale conversion before finalizing
+- **Solution**: Specify font size requirements in your prompt (e.g., "large labels, minimum 12pt")
+- **Solution**: For posters, specify poster-size fonts (24pt+ body, 60pt+ titles)
 
 ## Resources and References
 
@@ -661,12 +648,11 @@ Before submitting diagrams, verify:
 - [ ] Exported in required format for journal (PDF/EPS/TIFF)
 
 ### Quality Verification (Required)
-- [ ] Ran `run_quality_checks()` and achieved PASS status
-- [ ] Reviewed overlap detection report (zero high-severity overlaps)
-- [ ] Passed accessibility verification (grayscale and colorblind)
-- [ ] Resolution validated at target DPI (300+ for print)
-- [ ] Visual quality report generated and reviewed
-- [ ] All quality reports saved with figure files
+- [ ] Visual inspection: no overlapping elements or text
+- [ ] Accessibility check: works in grayscale and colorblind-safe
+- [ ] Resolution check: 300+ DPI for print, 150+ DPI for web
+- [ ] Typography check: all text readable at final size (min 7-8 pt)
+- [ ] Scientific accuracy: all labels correct, concepts properly represented
 
 ### Documentation and Version Control
 - [ ] Source files (.tex, .py) saved for future revision

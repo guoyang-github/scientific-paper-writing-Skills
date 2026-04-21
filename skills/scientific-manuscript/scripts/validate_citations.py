@@ -288,7 +288,10 @@ class CitationValidator:
             else:
                 return False, None
                 
-        except Exception:
+        except Exception as exc:
+            # Log the specific error type for debugging while still returning gracefully
+            error_type = type(exc).__name__
+            print(f"[verify_doi] {error_type}: {exc}", file=sys.stderr)
             return False, None
     
     def detect_duplicates(self, entries: List[Dict]) -> List[Dict]:
@@ -473,12 +476,6 @@ def main():
         '--check-dois',
         action='store_true',
         help='Verify DOIs resolve correctly (slow)'
-    )
-    
-    parser.add_argument(
-        '--auto-fix',
-        action='store_true',
-        help='Attempt to auto-fix common issues (e.g., missing DOI prefixes, page range formatting)'
     )
     
     parser.add_argument(

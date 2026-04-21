@@ -73,7 +73,12 @@ def resize_image(input_path: Path, output_path: Path, width: int, height: int) -
 
     try:
         img = Image.open(input_path)
-        img = img.resize((width, height), Image.LANCZOS)
+        # Pillow 10+ compatibility: LANCZOS moved to Image.Resampling
+        try:
+            resample = Image.Resampling.LANCZOS
+        except AttributeError:
+            resample = Image.LANCZOS
+        img = img.resize((width, height), resample)
         output_path.parent.mkdir(parents=True, exist_ok=True)
         img.save(output_path)
         return True

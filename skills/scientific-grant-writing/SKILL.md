@@ -37,16 +37,16 @@ This is not optional. Grant proposals without visual elements are incomplete and
 **How to generate figures:**
 - Use the **scientific-illustration** skill to generate AI-powered publication-quality diagrams
 - Simply describe your desired diagram in natural language
-- Nano Banana Pro will automatically generate, review, and refine the schematic
+- The scientific-illustration skill auto-detects the best available backend to generate diagrams
 
 **How to generate schematics:**
 ```bash
 python skills/scientific-illustration/scripts/generate_schematic.py "your diagram description" -o figures/output.png
 ```
 
-The AI will automatically:
-- Create publication-quality images with proper formatting
-- Review and refine through multiple iterations
+The script will automatically:
+- Detect the best available backend (External API, Local Graphviz, or Spec fallback)
+- Generate publication-quality images with proper formatting
 - Ensure accessibility (colorblind-friendly, high contrast)
 - Save outputs in the figures/ directory
 

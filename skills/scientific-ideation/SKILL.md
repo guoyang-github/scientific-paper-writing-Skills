@@ -8,6 +8,8 @@ allowed-tools: [Read, Write, Edit, Bash]
 
 ## Overview
 
+**Note: This skill contains no automation scripts. It is a pure knowledge/reference skill to guide LLM reasoning and structured thinking.**
+
 Scientific ideation is the complete process from generating novel research ideas to strategically selecting the right problem to pursue. This skill combines two essential capabilities:
 
 1. **Creative Brainstorming** — Generating novel ideas, exploring interdisciplinary connections, and identifying research gaps through collaborative, open-ended ideation.

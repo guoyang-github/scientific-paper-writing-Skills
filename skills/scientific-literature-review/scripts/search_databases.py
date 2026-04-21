@@ -4,6 +4,7 @@ Literature Database Search Script
 Searches multiple literature databases and aggregates results.
 """
 
+import argparse
 import json
 import sys
 from typing import Dict, List
@@ -208,79 +209,47 @@ def generate_search_summary(results: List[Dict]) -> Dict:
 
 def main():
     """Command-line interface for search result processing."""
-    if len(sys.argv) < 2:
-        print("Usage: python search_databases.py <results.json> [options]")
-        print("\nOptions:")
-        print("  --format FORMAT          Output format (json, markdown, bibtex)")
-        print("  --output FILE            Output file (default: stdout)")
-        print("  --rank CRITERIA          Rank by (citations, year, relevance)")
-        print("  --year-start YEAR        Filter by start year")
-        print("  --year-end YEAR          Filter by end year")
-        print("  --deduplicate            Remove duplicates")
-        print("  --summary                Show summary statistics")
-        sys.exit(1)
+    parser = argparse.ArgumentParser(
+        description="Process and format literature search results",
+        epilog="Example: python search_databases.py results.json --format markdown --deduplicate"
+    )
+    parser.add_argument("results_file", help="JSON file with search results")
+    parser.add_argument("--format", choices=["json", "markdown", "bibtex"],
+                        default="markdown", help="Output format (default: markdown)")
+    parser.add_argument("--output", help="Output file (default: stdout)")
+    parser.add_argument("--rank", choices=["citations", "year", "relevance"],
+                        help="Rank results by criteria")
+    parser.add_argument("--year-start", type=int, help="Filter by start year (inclusive)")
+    parser.add_argument("--year-end", type=int, help="Filter by end year (inclusive)")
+    parser.add_argument("--deduplicate", action="store_true",
+                        help="Remove duplicate results")
+    parser.add_argument("--summary", action="store_true",
+                        help="Show summary statistics")
+    args = parser.parse_args()
 
     # Load results
-    results_file = sys.argv[1]
     try:
-        with open(results_file, 'r', encoding='utf-8') as f:
+        with open(args.results_file, 'r', encoding='utf-8') as f:
             results = json.load(f)
-    except Exception as e:
-        print(f"Error loading results: {e}")
+    except (json.JSONDecodeError, OSError) as e:
+        print(f"Error loading results: {e}", file=sys.stderr)
         sys.exit(1)
 
-    # Parse options
-    output_format = 'markdown'
-    output_file = None
-    rank_criteria = None
-    year_start = None
-    year_end = None
-    do_dedup = False
-    show_summary = False
-
-    i = 2
-    while i < len(sys.argv):
-        arg = sys.argv[i]
-
-        if arg == '--format' and i + 1 < len(sys.argv):
-            output_format = sys.argv[i + 1]
-            i += 2
-        elif arg == '--output' and i + 1 < len(sys.argv):
-            output_file = sys.argv[i + 1]
-            i += 2
-        elif arg == '--rank' and i + 1 < len(sys.argv):
-            rank_criteria = sys.argv[i + 1]
-            i += 2
-        elif arg == '--year-start' and i + 1 < len(sys.argv):
-            year_start = int(sys.argv[i + 1])
-            i += 2
-        elif arg == '--year-end' and i + 1 < len(sys.argv):
-            year_end = int(sys.argv[i + 1])
-            i += 2
-        elif arg == '--deduplicate':
-            do_dedup = True
-            i += 1
-        elif arg == '--summary':
-            show_summary = True
-            i += 1
-        else:
-            i += 1
-
     # Process results
-    if do_dedup:
+    if args.deduplicate:
         results = deduplicate_results(results)
         print(f"After deduplication: {len(results)} results")
 
-    if year_start or year_end:
-        results = filter_by_year(results, year_start, year_end)
+    if args.year_start is not None or args.year_end is not None:
+        results = filter_by_year(results, args.year_start, args.year_end)
         print(f"After year filter: {len(results)} results")
 
-    if rank_criteria:
-        results = rank_results(results, rank_criteria)
-        print(f"Ranked by: {rank_criteria}")
+    if args.rank:
+        results = rank_results(results, args.rank)
+        print(f"Ranked by: {args.rank}")
 
     # Show summary
-    if show_summary:
+    if args.summary:
         summary = generate_search_summary(results)
         print("\n" + "="*60)
         print("SEARCH SUMMARY")
@@ -289,13 +258,13 @@ def main():
         print()
 
     # Format output
-    output = format_search_results(results, output_format)
+    output = format_search_results(results, args.format)
 
     # Write output
-    if output_file:
-        with open(output_file, 'w', encoding='utf-8') as f:
+    if args.output:
+        with open(args.output, 'w', encoding='utf-8') as f:
             f.write(output)
-        print(f"✓ Results saved to: {output_file}")
+        print(f"✓ Results saved to: {args.output}")
     else:
         print(output)
 

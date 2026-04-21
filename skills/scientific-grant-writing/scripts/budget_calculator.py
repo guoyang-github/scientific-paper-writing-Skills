@@ -221,8 +221,16 @@ def main():
     calc = BudgetCalculator(indirect_rate=args.indirect_rate)
 
     if args.config:
-        with open(args.config, "r") as f:
-            config = json.load(f)
+        config_path = Path(args.config)
+        if not config_path.exists():
+            print(f"Error: Config file not found: {args.config}", file=sys.stderr)
+            sys.exit(1)
+        try:
+            with open(config_path, "r", encoding="utf-8") as f:
+                config = json.load(f)
+        except (json.JSONDecodeError, OSError) as exc:
+            print(f"Error reading config file: {exc}", file=sys.stderr)
+            sys.exit(1)
         for p in config.get("personnel", []):
             calc.add_personnel(
                 p["name"],

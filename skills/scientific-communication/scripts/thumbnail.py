@@ -86,7 +86,7 @@ def _generate_contact_sheet(prs, output_dir: Path, cols: int) -> None:
 
     try:
         font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 12)
-    except:
+    except (OSError, IOError):
         font = ImageFont.load_default()
 
     for i, slide in enumerate(prs.slides):

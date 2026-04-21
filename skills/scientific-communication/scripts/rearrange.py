@@ -72,7 +72,11 @@ def main():
     parser.add_argument("order", help="Comma-separated slide indices (0-based), duplicates allowed")
     args = parser.parse_args()
 
-    order = [int(x.strip()) for x in args.order.split(",")]
+    try:
+        order = [int(x.strip()) for x in args.order.split(",")]
+    except ValueError:
+        print("Error: --order must be comma-separated integers (e.g., '2,0,1')", file=sys.stderr)
+        sys.exit(1)
     rearrange_slides(Path(args.input), Path(args.output), order)
 
 

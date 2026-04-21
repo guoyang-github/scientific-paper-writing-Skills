@@ -52,11 +52,33 @@ The `generate_slide_image.py` script automatically selects the best available ba
 2. **Local PPTX** — If `python-pptx` is installed (generates `.pptx` files)
 3. **Spec Fallback** — If nothing is available, generates a task specification JSON
 
-### Mode 1: LLM Native (Zero Configuration)
+**As the calling LLM, follow this decision flow:**
 
-**If you (the calling LLM) have image generation capabilities:**
+```
+Is external API configured (ai_models.json + env var)?
+  YES → Run the script, it will use the API backend automatically
+  NO  → Do you have image generation capabilities?
+          YES → Use LLM Native mode (generate directly, see below)
+          NO  → Run the script, it will use PPTX or Spec fallback
+```
 
-Generate slides directly using your own image generation ability. Use the optimized prompt template below, then save images to the output path.
+### Mode 1: External API (Requires Configuration)
+
+The script auto-detects API configuration and uses the configured image generation model. This is the **recommended first choice** when available.
+
+**Requirements:**
+1. `scripts/config/ai_models.json` is configured with your provider
+2. The corresponding API key environment variable is set
+
+```bash
+python scripts/generate_slide_image.py "slide description" -o output.png
+```
+
+### Mode 2: LLM Native (Zero Configuration)
+
+**Use this mode only when no external API is configured AND you (the calling LLM) have image generation capabilities.**
+
+Generate slides directly using your own image generation ability, then save images to the output path.
 
 **Optimized Prompt Template:**
 ```
@@ -88,13 +110,9 @@ PROFESSIONAL MINIMALISM:
 USER REQUEST: {your slide description}
 ```
 
-### Mode 2: External API (Requires Configuration)
-
-```bash
-python scripts/generate_slide_image.py "slide description" -o output.png
-```
-
 ### Mode 3: Local PPTX (Zero Configuration)
+
+If no API is configured but `python-pptx` is installed, the script generates structured `.pptx` slides.
 
 ```bash
 pip install python-pptx
@@ -102,6 +120,8 @@ python scripts/generate_slide_image.py "slide description" -o output.pptx
 ```
 
 ### Mode 4: Spec Fallback (No Dependencies)
+
+If no backend is available, the script generates a `*_spec.json` file containing an optimized prompt and quality guidelines. You (the LLM) or the user can then use this spec to generate the image manually.
 
 ```bash
 python scripts/generate_slide_image.py "slide description" -o output.png
@@ -151,25 +171,22 @@ Use the `generate_slide_image.py` script to create each slide. The script auto-d
    - Typography style (e.g., "bold sans-serif titles, clean body text")
    - Visual style (e.g., "minimal, professional, generous margins")
 
-2. **Always attach the previous slide** when generating subsequent slides using `--attach`:
-   - This ensures visual continuity throughout the deck (API backend only)
+2. **Include citations directly in the prompt** for slides that reference research
 
-3. **Include citations directly in the prompt** for slides that reference research
-
-4. **Attach existing figures/data for results slides** (CRITICAL):
+3. **Reference existing figures/data for results slides** (CRITICAL):
    - When creating results slides, ALWAYS check for existing figures in the working directory
-   - Use `--attach` to include these figures (API backend only)
+   - Include figure descriptions directly in the prompt text (e.g., "Present the accuracy chart showing 95% accuracy")
 
 **Example:**
 ```bash
 # Title slide (first slide - establishes the style)
 python scripts/generate_slide_image.py "Title slide: 'Machine Learning: From Theory to Practice'. Subtitle: 'AI Conference 2025'. Speaker: Dr. Jane Smith. FORMATTING GOAL: Dark blue background (#1a237e), white text, gold accents (#ffc107), minimal design, sans-serif fonts, generous margins." -o slides/01_title.png
 
-# Content slide with citations (attach previous slide for consistency)
-python scripts/generate_slide_image.py "Slide titled 'Why Machine Learning Matters'. Three key points with icons. CITATIONS: Include at bottom: (LeCun et al., 2015; Goodfellow et al., 2016). FORMATTING GOAL: Match attached slide style." -o slides/02_intro.png --attach slides/01_title.png
+# Content slide with citations
+python scripts/generate_slide_image.py "Slide titled 'Why Machine Learning Matters'. Three key points with icons. CITATIONS: Include at bottom: (LeCun et al., 2015; Goodfellow et al., 2016). FORMATTING GOAL: Dark blue background, white text, gold accents." -o slides/02_intro.png
 
-# Results slide - attach actual data figure
-python scripts/generate_slide_image.py "Slide titled 'Model Performance Results'. Present the attached accuracy chart. Key findings: 1) 95% accuracy, 2) Outperforms baseline by 12%. FORMATTING GOAL: Match attached slide style." -o slides/03_results.png --attach slides/02_intro.png --attach figures/accuracy_chart.png
+# Results slide - describe the figure in the prompt
+python scripts/generate_slide_image.py "Slide titled 'Model Performance Results'. Present an accuracy chart showing 95% accuracy, outperforming baseline by 12%. FORMATTING GOAL: Dark blue background, white text, gold accents." -o slides/03_results.png
 ```
 
 **Step 3: Combine to PDF**

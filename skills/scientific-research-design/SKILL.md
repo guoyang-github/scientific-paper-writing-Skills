@@ -8,6 +8,8 @@ allowed-tools: [Read, Write, Edit, Bash]
 
 ## Overview
 
+**Note: This skill contains no automation scripts. It is a pure knowledge/reference skill providing structured frameworks and guidelines for research design.**
+
 Scientific research design is the systematic process of generating testable hypotheses and planning rigorous studies to evaluate them. This skill integrates two essential capabilities:
 
 1. **Hypothesis Generation** — Developing evidence-based, testable explanations from observations, exploring competing hypotheses, and formulating specific predictions

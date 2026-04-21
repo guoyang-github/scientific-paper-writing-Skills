@@ -13,7 +13,6 @@ Usage:
 """
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
@@ -24,7 +23,7 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Backends (auto-selected):
-  api      - External AI API (requires config/ai_models.json + API key)
+  api      - External AI API (requires config/ai_models.json + API key env var)
   graphviz - Local structured diagrams (requires graphviz installed)
   spec     - Generate task spec JSON (fallback, no dependencies)
 
@@ -54,7 +53,6 @@ Examples:
                         help="Document type for quality context (default: default)")
     parser.add_argument("--iterations", type=int, default=1,
                         help="Max generation attempts (default: 1, max: 2)")
-    parser.add_argument("--api-key", help="API key for external provider (optional)")
     parser.add_argument("--mode", choices=["auto", "api", "graphviz", "spec"],
                         default="auto", help="Force specific backend (default: auto-detect)")
     parser.add_argument("-v", "--verbose", action="store_true", help="Verbose output")
@@ -64,14 +62,6 @@ Examples:
     script_dir = Path(__file__).resolve().parent
     output_path = Path(args.output)
 
-    # If api-key provided via CLI, temporarily set it for backend detection
-    if args.api_key:
-        from backends import _load_ai_config
-        config = _load_ai_config(script_dir)
-        env_key = config.get("env_key_name", "OPENROUTER_API_KEY")
-        os.environ[env_key] = args.api_key
-
-    # Import backends (needs to happen after possible env override)
     from backends import detect_backend
     from backends.api import APIBackend
     from backends.graphviz import GraphvizBackend
@@ -87,6 +77,9 @@ Examples:
     else:
         backend = SpecBackend(script_dir)
 
+    # Notify user of backend selection (even without -v for transparency)
+    if not args.verbose and backend.name != "api":
+        print(f"[INFO] Using '{backend.name}' backend")
     if args.verbose:
         print(f"Using backend: {backend.name}")
 
@@ -99,6 +92,19 @@ Examples:
         iterations=iterations,
         verbose=args.verbose
     )
+
+    # Auto-fallback: if a non-spec backend fails with fallback_to_spec flag,
+    # automatically try the spec backend
+    if not result.get("success") and args.mode == "auto" and backend.name != "spec" and result.get("fallback_to_spec"):
+        print(f"[INFO] {backend.name} backend could not handle this request, falling back to spec")
+        backend = SpecBackend(script_dir)
+        result = backend.generate(
+            prompt=args.prompt,
+            output_path=output_path,
+            doc_type=args.doc_type,
+            iterations=iterations,
+            verbose=args.verbose
+        )
 
     if result.get("success"):
         if backend.name == "spec":

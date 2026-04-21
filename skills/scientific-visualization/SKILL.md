@@ -1,6 +1,7 @@
 ---
 name: scientific-visualization
 description: "Create publication-ready scientific figures with matplotlib, seaborn, and plotly. Multi-panel layouts, statistical annotations, colorblind-safe palettes, journal-specific formatting (Nature, Cell, Science), and export to PDF/EPS/PNG/TIFF. Includes practical code examples for common plot types from scatter plots to volcano plots."
+allowed-tools: [Read, Write, Edit, Bash]
 ---
 
 # Scientific Visualization
