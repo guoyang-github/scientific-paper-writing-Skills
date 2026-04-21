@@ -13,13 +13,20 @@ metadata:
 
 Scientific schematics and diagrams transform complex concepts into clear visual representations for publication. **This skill uses Nano Banana 2 AI for diagram generation with Gemini 3.1 Pro Preview quality review.**
 
+**Three Execution Modes (Auto-Selected):**
+
+This skill adapts to your environment automatically. The script detects the best available backend in this priority:
+
+1. **External API** — If `config/ai_models.json` + API key are configured, uses the configured image generation model
+2. **Local Graphviz** — If graphviz is installed, generates structured diagrams (flowcharts, hierarchies, networks, trees, block diagrams)
+3. **Spec Fallback** — If nothing is available, generates a task specification JSON that you (the LLM) or a human can use to create the image
+
 **How it works:**
 - Describe your diagram in natural language
-- Nano Banana 2 generates publication-quality images automatically
-- **Gemini 3.1 Pro Preview reviews quality** against document-type thresholds
-- **Smart iteration**: Only regenerates if quality is below threshold
-- Publication-ready output in minutes
-- No coding, templates, or manual drawing required
+- The script auto-detects the best backend and generates the output
+- For API mode: calls the configured image generation model
+- For Graphviz mode: creates structured DOT diagrams rendered to PNG
+- For Spec mode: generates a task specification JSON with optimized prompt and quality guidelines
 
 **Quality Thresholds by Document Type:**
 | Document Type | Threshold | Description |
@@ -34,7 +41,107 @@ Scientific schematics and diagrams transform complex concepts into clear visual 
 | presentation | 6.5/10 | Slides, talks |
 | default | 7.5/10 | General purpose |
 
-**Simply describe what you want, and Nano Banana 2 creates it.** All diagrams are stored in the figures/ subfolder and referenced in papers/posters.
+**Simply describe what you want, and the best available backend creates it.** All diagrams are stored in the figures/ subfolder and referenced in papers/posters.
+
+## Execution Modes
+
+### Mode 1: LLM Native (Zero Configuration)
+
+**If you (the calling LLM) have image generation capabilities:**
+
+You can generate the diagram directly using your own image generation ability, then use the script's auxiliary tools to save and process it.
+
+**Recommended workflow:**
+1. Use the optimized prompt template below to generate the image
+2. Save the generated image to the desired output path
+3. Optionally use `scripts/process_image.py` for format conversion or resizing
+
+**Optimized Prompt Template (for LLM image generation):**
+```
+Create a publication-quality scientific diagram with these requirements:
+
+VISUAL QUALITY:
+- Clean white or light background (no textures or gradients)
+- High contrast for readability and printing
+- Professional, publication-ready appearance
+- Sharp, clear lines and text
+- Adequate spacing between elements
+
+TYPOGRAPHY:
+- Clear, readable sans-serif fonts, minimum 10pt
+- Consistent font sizes throughout
+- All text horizontal and readable
+- No overlapping text
+
+SCIENTIFIC STANDARDS:
+- Accurate representation of concepts
+- Clear labels for all components
+- Standard scientific notation and symbols
+- Include units where applicable
+
+ACCESSIBILITY:
+- Colorblind-friendly color palette (Okabe-Ito colors)
+- High contrast between elements
+- Redundant encoding (shapes + colors)
+- Works well in grayscale
+
+LAYOUT:
+- Logical flow (left-to-right or top-to-bottom)
+- Clear visual hierarchy
+- Balanced composition
+- No figure numbers or captions inside the image
+
+USER REQUEST: {your diagram description}
+Document type: {journal|conference|poster|etc.}
+Quality threshold: {8.5|8.0|7.0|etc.}/10
+```
+
+**Self-Review Criteria (if you support vision):**
+Score your generated image 0-10 on:
+1. Scientific Accuracy (0-2) — Correct concepts, notation, relationships
+2. Clarity and Readability (0-2) — Easy to understand, clear hierarchy
+3. Label Quality (0-2) — Complete, readable, consistent labels
+4. Layout and Composition (0-2) — Logical flow, balanced, no overlaps
+5. Professional Appearance (0-2) — Publication-ready quality
+
+If score < threshold for the document type, regenerate with improvements.
+
+### Mode 2: External API (Requires Configuration)
+
+If you do NOT have image generation capabilities, the script can call an external API:
+
+1. Ensure `scripts/config/ai_models.json` is configured with your provider
+2. Set the corresponding API key environment variable
+3. Run the script — it auto-detects the API backend
+
+```bash
+python scripts/generate_schematic.py "diagram description" -o output.png --doc-type journal
+```
+
+### Mode 3: Local Graphviz (Zero Configuration)
+
+If no API is configured but graphviz is installed, the script generates structured diagrams using Graphviz DOT language.
+
+**Supported diagram types:** flowcharts, hierarchies, networks, trees, block diagrams
+
+```bash
+# Install graphviz first
+pip install graphviz
+# System package manager: apt install graphviz / brew install graphviz
+
+python scripts/generate_schematic.py "CONSORT flowchart" -o output.png
+```
+
+### Mode 4: Spec Fallback (No Dependencies)
+
+If no backend is available, the script generates a `*_spec.json` file containing an optimized prompt and quality guidelines. You (the LLM) or the user can then use this spec to generate the image manually.
+
+```bash
+python scripts/generate_schematic.py "diagram description" -o output.png
+# Output: output_spec.json — contains optimized prompt for manual generation
+```
+
+---
 
 ## Quick Start: Generate Any Diagram
 
@@ -202,106 +309,29 @@ python scripts/generate_schematic.py "your diagram description" -o output.png
 
 ---
 
-# AI Generation Mode (Nano Banana 2 + Gemini 3.1 Pro Preview Review)
+# API Backend Mode
 
-## Smart Iterative Refinement Workflow
+## API Iteration Workflow (When External API is Configured)
 
-The AI generation system uses **smart iteration** - it only regenerates if quality is below the threshold for your document type:
+When using the API backend, the script attempts image generation with retry logic:
 
-### How Smart Iteration Works
+### How It Works
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│  1. Generate image with Nano Banana 2             │
+│  1. Generate image via configured API               │
 │                    ↓                                │
-│  2. Review quality with Gemini 3.1 Pro Preview                │
+│  2. Success?                                        │
+│       YES → DONE!                                   │
+│       NO  → Retry with same prompt (up to max)      │
 │                    ↓                                │
-│  3. Score >= threshold?                             │
-│       YES → DONE! (early stop)                      │
-│       NO  → Improve prompt, go to step 1            │
-│                    ↓                                │
-│  4. Repeat until quality met OR max iterations      │
+│  3. Repeat until success OR max iterations          │
 └─────────────────────────────────────────────────────┘
 ```
 
-### Iteration 1: Initial Generation
-**Prompt Construction:**
-```
-Scientific diagram guidelines + User request
-```
+**Note:** For LLM Native mode, quality review is performed by you (the calling LLM) if you support vision. Use the self-review criteria in the Execution Modes section above.
 
-**Output:** `diagram_v1.png`
-
-### Quality Review by Gemini 3.1 Pro Preview
-
-Gemini 3.1 Pro Preview evaluates the diagram on:
-1. **Scientific Accuracy** (0-2 points) - Correct concepts, notation, relationships
-2. **Clarity and Readability** (0-2 points) - Easy to understand, clear hierarchy
-3. **Label Quality** (0-2 points) - Complete, readable, consistent labels
-4. **Layout and Composition** (0-2 points) - Logical flow, balanced, no overlaps
-5. **Professional Appearance** (0-2 points) - Publication-ready quality
-
-**Example Review Output:**
-```
-SCORE: 8.0
-
-STRENGTHS:
-- Clear flow from top to bottom
-- All phases properly labeled
-- Professional typography
-
-ISSUES:
-- Participant counts slightly small
-- Minor overlap on exclusion box
-
-VERDICT: ACCEPTABLE (for poster, threshold 7.0)
-```
-
-### Decision Point: Continue or Stop?
-
-| If Score... | Action |
-|-------------|--------|
-| >= threshold | **STOP** - Quality is good enough for this document type |
-| < threshold | Continue to next iteration with improved prompt |
-
-**Example:**
-- For a **poster** (threshold 7.0): Score of 7.5 → **DONE after 1 iteration!**
-- For a **journal** (threshold 8.5): Score of 7.5 → Continue improving
-
-### Subsequent Iterations (Only If Needed)
-
-If quality is below threshold, the system:
-1. Extracts specific issues from Gemini 3.1 Pro Preview's review
-2. Enhances the prompt with improvement instructions
-3. Regenerates with Nano Banana 2
-4. Reviews again with Gemini 3.1 Pro Preview
-5. Repeats until threshold met or max iterations reached
-
-### Review Log
-All iterations are saved with a JSON review log that includes early-stop information:
-```json
-{
-  "user_prompt": "CONSORT participant flow diagram...",
-  "doc_type": "poster",
-  "quality_threshold": 7.0,
-  "iterations": [
-    {
-      "iteration": 1,
-      "image_path": "figures/consort_v1.png",
-      "score": 7.5,
-      "needs_improvement": false,
-      "critique": "SCORE: 7.5\nSTRENGTHS:..."
-    }
-  ],
-  "final_score": 7.5,
-  "early_stop": true,
-  "early_stop_reason": "Quality score 7.5 meets threshold 7.0 for poster"
-}
-```
-
-**Note:** With smart iteration, you may see only 1 iteration instead of the full 2 if quality is achieved early!
-
-## Advanced AI Generation Usage
+## Advanced Usage
 
 ### Python API
 
@@ -460,17 +490,21 @@ python scripts/generate_schematic.py \
 The main entry point for generating scientific schematics:
 
 ```bash
-# Basic usage
+# Basic usage (auto-detects best backend)
 python scripts/generate_schematic.py "diagram description" -o output.png
 
-# Custom iterations (max 2)
+# Force specific backend
+python scripts/generate_schematic.py "diagram" -o out.png --mode api
+python scripts/generate_schematic.py "diagram" -o out.png --mode graphviz
+
+# Custom iterations (max 2, API mode only)
 python scripts/generate_schematic.py "complex diagram" -o diagram.png --iterations 2
 
 # Verbose mode
 python scripts/generate_schematic.py "diagram" -o out.png -v
 ```
 
-**Note:** The Nano Banana 2 AI generation system includes automatic quality review in its iterative refinement process. Each iteration is evaluated for scientific accuracy, clarity, and accessibility.
+**Note:** The script automatically selects the best available backend. For API mode, each iteration attempts regeneration if the first fails. For Graphviz mode, structured diagrams are rendered directly. For Spec mode, a task specification JSON is generated for manual processing.
 
 ## Best Practices Summary
 
@@ -650,6 +684,8 @@ Before submitting diagrams, verify:
 
 ## Environment Setup
 
+### For API Backend
+
 ```bash
 # Default: OpenRouter
 export OPENROUTER_API_KEY='your_api_key_here'
@@ -663,6 +699,24 @@ export OPENROUTER_API_KEY='your_api_key_here'
 ```
 
 Provider, model names, and API key environment variable are all configured in `scripts/config/ai_models.json`.
+
+### For Local Graphviz Backend (No API Key Needed)
+
+```bash
+pip install graphviz
+# Also install system graphviz:
+# Ubuntu/Debian: sudo apt-get install graphviz
+# macOS: brew install graphviz
+# Windows: choco install graphviz
+```
+
+### For LLM Native Mode (Zero Configuration)
+
+No setup required. The calling LLM uses its own image generation capabilities directly.
+
+### For Spec Fallback Mode (Zero Configuration)
+
+No setup required. The script generates a task specification JSON when no other backend is available.
 
 ## Getting Started
 

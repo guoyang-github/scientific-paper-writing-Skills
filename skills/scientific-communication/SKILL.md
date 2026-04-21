@@ -44,11 +44,77 @@ This skill should be used when:
 
 **Remember**: Boring presentations = forgotten science. Make your slides visually memorable while maintaining scientific rigor through proper citations.
 
+## Execution Modes
+
+The `generate_slide_image.py` script automatically selects the best available backend in this priority:
+
+1. **External API** — If `config/ai_models.json` + API key are configured
+2. **Local PPTX** — If `python-pptx` is installed (generates `.pptx` files)
+3. **Spec Fallback** — If nothing is available, generates a task specification JSON
+
+### Mode 1: LLM Native (Zero Configuration)
+
+**If you (the calling LLM) have image generation capabilities:**
+
+Generate slides directly using your own image generation ability. Use the optimized prompt template below, then save images to the output path.
+
+**Optimized Prompt Template:**
+```
+Create a professional presentation slide (16:9) with these requirements:
+
+LAYOUT:
+- Clean, modern design with clear visual hierarchy
+- Title at top, content below
+- Generous margins (at least 5% on all sides)
+- Balanced composition with intentional white space
+
+TYPOGRAPHY:
+- LARGE, bold title text, easily readable from distance
+- Clear, sans-serif fonts throughout
+- High contrast text (dark on light or light on dark)
+- Bullet points or key phrases, NOT paragraphs
+- Maximum 5-6 lines of text content
+
+VISUAL ELEMENTS:
+- Use generic, simple images and icons
+- Minimal extra elements, no decorative borders
+- Consistent color scheme (2-3 main colors)
+
+PROFESSIONAL MINIMALISM:
+- Less is more: favor empty space
+- No unnecessary decorations or gradients
+- Clean lines and simple shapes
+
+USER REQUEST: {your slide description}
+```
+
+### Mode 2: External API (Requires Configuration)
+
+```bash
+python scripts/generate_slide_image.py "slide description" -o output.png
+```
+
+### Mode 3: Local PPTX (Zero Configuration)
+
+```bash
+pip install python-pptx
+python scripts/generate_slide_image.py "slide description" -o output.pptx
+```
+
+### Mode 4: Spec Fallback (No Dependencies)
+
+```bash
+python scripts/generate_slide_image.py "slide description" -o output.png
+# Generates output_spec.json with optimized prompt for manual generation
+```
+
+---
+
 ## Slide Generation Workflows
 
 ### Workflow 1: PDF Slides (Recommended)
 
-Generate each slide as a complete image using Nano Banana Pro AI, then combine into a PDF. This produces the most visually stunning results.
+Generate each slide as a complete image, then combine into a PDF. This produces the most visually stunning results.
 
 **Step 1: Plan Each Slide**
 
@@ -76,7 +142,7 @@ Create a detailed plan for your presentation before generating:
 
 **Step 2: Generate Each Slide**
 
-Use the `generate_slide_image.py` script to create each slide.
+Use the `generate_slide_image.py` script to create each slide. The script auto-detects the best available backend (API, PPTX, or Spec).
 
 **CRITICAL: Formatting Consistency Protocol**
 
@@ -86,13 +152,13 @@ Use the `generate_slide_image.py` script to create each slide.
    - Visual style (e.g., "minimal, professional, generous margins")
 
 2. **Always attach the previous slide** when generating subsequent slides using `--attach`:
-   - This ensures visual continuity throughout the deck
+   - This ensures visual continuity throughout the deck (API backend only)
 
 3. **Include citations directly in the prompt** for slides that reference research
 
 4. **Attach existing figures/data for results slides** (CRITICAL):
    - When creating results slides, ALWAYS check for existing figures in the working directory
-   - Use `--attach` to include these figures so Nano Banana Pro can incorporate them
+   - Use `--attach` to include these figures (API backend only)
 
 **Example:**
 ```bash
@@ -114,11 +180,11 @@ python scripts/slides_to_pdf.py slides/*.png -o presentation.pdf
 
 ### Workflow 2: PowerPoint with Generated Visuals
 
-When creating PowerPoint presentations, use Nano Banana Pro to generate images and figures for each slide, then add text separately.
+When creating PowerPoint presentations, generate images and figures for each slide, then add text separately.
 
 **How it works:**
 1. **Plan the deck**: Create content plan for each slide
-2. **Generate visuals**: Use Nano Banana Pro with `--visual-only` flag to create images for slides
+2. **Generate visuals**: Use `generate_slide_image.py --visual-only` to create images for slides
 3. **Build PPTX**: Use PPTX creation tools to build slides with generated visuals and separate text
 
 **Generate Visuals:**
@@ -176,7 +242,7 @@ Research posters are a critical medium for scientific communication at conferenc
 
 This is the recommended approach:
 1. Plan all visual elements needed (title, intro, methods, results, conclusions)
-2. Generate each element using scientific-illustration or Nano Banana Pro
+2. Generate each element using scientific-illustration skill (auto-detects best backend)
 3. Assemble generated images in the LaTeX template
 4. Add text content around the visuals
 
@@ -406,7 +472,7 @@ This skill works synergistically with:
 ### Slides
 - `references/slide_design_principles.md` — Slide design principles and templates
 - `references/presentation_structure.md` — Presentation structure guides
-- `scripts/generate_slide_image.py` — Nano Banana Pro slide generation
+- `scripts/generate_slide_image.py` — Slide generation (auto-detects backend: API / PPTX / Spec)
 - `scripts/slides_to_pdf.py` — Combine slides into PDF
 
 ### Posters
