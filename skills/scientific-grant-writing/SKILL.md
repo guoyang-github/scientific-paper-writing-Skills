@@ -1,6 +1,6 @@
 ---
 name: scientific-grant-writing
-description: "Write competitive research proposals for NSF, NIH, DOE, and DARPA. Agency-specific formatting, review criteria, budget preparation, broader impacts, significance statements, innovation narratives, and compliance with submission requirements."
+description: "Write competitive research proposals for U.S. (NSF, NIH, DOE, DARPA) and Chinese (NSFC, NKRD, Postdoc, Provincial) funding agencies. Agency-specific formatting, review criteria, budget preparation, broader impacts, significance statements, innovation narratives, and compliance with submission requirements."
 allowed-tools: [Read, Write, Edit, Bash]
 ---
 
@@ -8,23 +8,24 @@ allowed-tools: [Read, Write, Edit, Bash]
 
 ## Overview
 
-Research grant writing is the process of developing competitive funding proposals for federal agencies and foundations. Master agency-specific requirements, review criteria, narrative structure, budget preparation, and compliance for NSF (National Science Foundation), NIH (National Institutes of Health), DOE (Department of Energy), and DARPA (Defense Advanced Research Projects Agency) submissions.
+Research grant writing is the process of developing competitive funding proposals for federal agencies, foundations, and national research councils. Master agency-specific requirements, review criteria, narrative structure, budget preparation, and compliance for U.S. agencies (NSF, NIH, DOE, DARPA) and Chinese agencies (NSFC, NKRD, Postdoc, Provincial) submissions.
 
 **Critical Principle: Grants are persuasive documents that must simultaneously demonstrate scientific rigor, innovation, feasibility, and broader impact.** Each agency has distinct priorities, review criteria, formatting requirements, and strategic goals that must be addressed.
 
 ## When to Use This Skill
 
 This skill should be used when:
-- Writing research proposals for NSF, NIH, DOE, or DARPA programs
-- Preparing project descriptions, specific aims, or technical narratives
-- Developing broader impacts or significance statements
-- Creating research timelines and milestone plans
-- Preparing budget justifications and personnel allocation plans
-- Responding to program solicitations or funding announcements
-- Addressing reviewer comments in resubmissions
-- Planning multi-institutional collaborative proposals
-- Writing preliminary data or feasibility sections
-- Preparing biosketches, CVs, or facilities descriptions
+- Writing research proposals for U.S. agencies (NSF, NIH, DOE, DARPA) or Chinese agencies (NSFC, NKRD, Postdoc, Provincial)
+- Preparing project descriptions, specific aims, technical narratives, or 立项依据
+- Developing broader impacts (NSF), significance statements (NIH), or 创新点 (NSFC)
+- Creating research timelines and milestone plans (including NSFC年度研究计划)
+- Preparing budget justifications, personnel allocation plans, or NSFC经费申请说明
+- Responding to program solicitations, funding announcements, or 项目指南
+- Addressing reviewer comments in resubmissions (NIH A1, NSFC修改)
+- Planning multi-institutional collaborative proposals (including 国家重点研发计划课题任务书)
+- Writing preliminary data or feasibility sections (including NSFC研究基础)
+- Preparing biosketches, CVs, facilities descriptions, or 人才计划申请材料
+- Applying for Chinese talent programs (Chang Jiang Scholars, Ten Thousand Talents, etc.)
 
 ## Visual Enhancement with Scientific Schematics
 
@@ -111,6 +112,43 @@ For detailed guidance on creating schematics, refer to the scientific-illustrati
 - Teaming and collaboration often required
 - Varies dramatically by program manager and BAA (Broad Agency Announcement)
 
+### NSFC (National Natural Science Foundation of China)
+**Mission**: 支持基础研究，坚持自由探索，发挥导向作用，发现和培养科技人才
+
+**Key Features**:
+- **面上项目 (General Program)**: ~50万元/4年，自主选题基础研究
+- **青年科学基金 (Youth Program)**: ~30万元/3年，男性<35岁，女性<40岁，培养独立科研能力
+- **重点项目 (Key Program)**: ~200-300万元/5年，深入系统的创新性研究
+- **优青/杰青 (Distinguished/Excellent Young Scholars)**: 人才项目，强调学术贡献和潜力
+- **评审标准**: 创新性(30%) + 科学价值(30%) + 研究方案(25%) + 研究基础(15%)
+- **申请结构**: 立项依据 → 研究内容/目标/关键问题 → 研究方案/可行性 → 创新点 → 年度计划/预期成果 → 研究基础/工作条件
+- **摘要限制**: 400字（严格），需同时提供中英文
+- **预算模式**: 定额补助（包干制），无需详细预算论证
+
+### 国家重点研发计划 (National Key R&D Program / NKRD)
+**Mission**: 面向国家重大战略需求，通过全链条设计解决制约经济社会发展的重大科技问题
+
+**Key Features**:
+- **指南导向**: 所有申报必须严格对应发布的指南方向
+- **项目-课题两级管理**: 项目下设若干课题，各有负责人
+- **青年科学家项目**: ~300-500万元/3年，负责人<40岁，弱化论文要求，强调目标完成
+- **里程碑考核**: 明确的、量化的考核指标，强化过程管理
+- **经费管理**: 按科目编制预算，需详细测算说明
+- **评审特点**: 符合度(20%) + 方案先进性(25%) + 考核指标(20%) + 团队能力(20%) + 预算合理性(15%)
+- **答辩要求**: 通常需要现场答辩
+
+### 中国博士后科学基金 (China Postdoctoral Science Foundation)
+**Key Features**:
+- **面上资助**: 5-8万元/2年，进站18个月内申请
+- **特别资助**: 15-18万元，分站前/站中/站后三类
+- **评审重点**: 学术思想创新性(40%) + 研究方案(30%) + 研究基础(20%) + 条件(10%)
+
+### 各省/市自然科学基金 (Provincial Funds)
+**Key Features**:
+- **资助强度**: 5-100万元（多数10-20万），执行期2-3年
+- **区域特色**: 强调服务地方经济社会发展（如北京科技创新中心、上海五个中心、粤港澳大湾区）
+- **申请策略**: 结合地方需求，可作为申请国家基金的"练兵场"
+
 ## Core Components of Research Proposals
 
 ### 1. Executive Summary / Project Summary / Abstract
@@ -119,11 +157,13 @@ Every proposal needs a concise overview that communicates the essential elements
 
 **Purpose**: Provide a standalone summary that captures the research vision, significance, and approach
 
-**Length**: 
+**Length**:
 - NSF: 1 page (Project Summary with separate Overview, Intellectual Merit, Broader Impacts)
 - NIH: 30 lines (Project Summary/Abstract)
 - DOE: Varies (typically 1 page)
 - DARPA: Varies (often 1-2 pages)
+- **NSFC**: 400 Chinese characters (strict limit), bilingual Chinese + English required
+- **NKRD**: 3000 characters for youth scientist project; varies for other programs
 
 **Essential Elements**:
 - Clear statement of the problem or research question
@@ -187,13 +227,30 @@ The core technical narrative that presents the research plan in detail.
 - Team qualifications
 - Risk assessment and mitigation
 
+**NSFC Project Description** (no strict page limit in ISIS system, typically 8000-15000 characters):
+- 立项依据 (Research basis): Background, literature review, gaps
+- 研究内容、研究目标及拟解决的关键科学问题 (Content, objectives, key questions)
+- 拟采取的研究方案及可行性分析 (Research plan and feasibility)
+- 本项目的特色与创新之处 (Innovation and uniqueness)
+- 年度研究计划及预期研究成果 (Annual plan and expected outcomes)
+
+**NKRD Project Narrative** (varies by program, typically 5000-10000 characters):
+- 项目背景与问题提出 (Background and problem statement)
+- 研究目标与内容 (Objectives and content)
+- 研究方案与技术路线 (Research plan and technical route)
+- 预期成果与考核指标 (Expected outcomes and assessment metrics)
+- 研究基础与工作条件 (Research foundation and working conditions)
+- 组织管理机制 (Organization and management)
+
 For detailed agency-specific guidance, refer to:
 - `references/nsf_guidelines.md`
 - `references/nih_guidelines.md`
 - `references/doe_guidelines.md`
 - `references/darpa_guidelines.md`
+- `references/nsfc_guidelines.md`
+- `references/nkrdp_guidelines.md`
 
-### 3. Specific Aims (NIH) or Objectives (NSF/DOE/DARPA)
+### 3. Specific Aims (NIH) / Research Contents (NSFC/NKRD)
 
 Clear, testable goals that structure the research plan.
 
@@ -212,6 +269,25 @@ Clear, testable goals that structure the research plan.
 - Approach summary (brief methods overview)
 - Expected outcomes and interpretation
 
+**NSFC 研究内容** (Research Contents):
+- Typically 2-4 research content items (研究内容一, 二, 三, 四)
+- Each item is a relatively independent research module
+- Items should have logical connections (progressive, parallel, or complementary)
+- Should account for 40-50% of the total proposal length
+- Youth programs: 2-3 items recommended (avoid over-ambition)
+
+**Structure for Each NSFC Research Content:**
+- Content name (descriptive title)
+- Detailed description of what to do
+- How to do it (methods overview)
+- Why this content is necessary
+- Expected outcomes for this content
+
+**NKRD 研究内容**:
+- Typically 2-4 research content items aligned with guide direction
+- Must clearly correspond to the assessment metrics (考核指标)
+- Each item should have specific deliverables
+
 **Writing Strategy**:
 - Make aims independent but complementary
 - Ensure each aim is achievable within timeline and budget
@@ -219,8 +295,9 @@ Clear, testable goals that structure the research plan.
 - Include contingency plans or alternative approaches
 - Use parallel structure across aims
 - Clearly state what will be learned from each aim
+- **For NSFC**: Focus on 关键科学问题 (key scientific questions), distinguishing from technical/engineering problems
 
-For detailed guidance, refer to `references/specific_aims_guide.md`.
+For detailed guidance, refer to `references/specific_aims_guide.md` and `references/nsfc_guidelines.md`.
 
 ### 4. Broader Impacts (NSF) / Significance (NIH)
 
@@ -274,7 +351,21 @@ NSF explicitly evaluates broader impacts. Address at least one of these areas:
 - Rigor of prior research in the field
 - Alignment with NIH mission and institute priorities
 
-For detailed guidance, refer to `references/broader_impacts.md`.
+**NSFC 科学价值与社会价值**:
+- **科学价值**: 阐明项目对学科发展的推动作用，预期成果的科学意义
+- **应用前景**: 说明研究成果的潜在应用价值
+- **对国家需求的响应**: 自然科学基金也关注对国家重大需求的贡献
+
+**NKRD 应用前景与考核指标**:
+- 预期成果必须具体、可量化、可考核
+- 科学成果（论文、专著）+ 技术成果（专利、标准）+ 应用成果（示范应用、产品原型）
+- 考核指标必须与指南方向紧密对应
+
+**Provincial Funds 区域贡献**:
+- 强调对地方经济社会发展的贡献
+- 结合地方特色和产业需求
+
+For detailed guidance, refer to `references/broader_impacts.md` and `references/nsfc_guidelines.md`.
 
 ### 5. Innovation and Transformative Potential
 
@@ -378,6 +469,19 @@ Demonstrate that the research is achievable and the team is capable.
 - May be important for high-risk or novel approaches
 - Can strengthen proposal for competitive programs
 
+**NSFC 研究基础** (Critical section, standalone chapter):
+- **直接相关的工作基础**: Preliminary results most directly related to this project
+- **相关领域的工作积累**: Systematic research in related areas showing academic continuity
+- **初步实验结果**: Key preliminary data presented with figures/charts
+- **论文发表情况**: Representative publications listed
+- **NSFC特色**: 研究基础占申请书较大比重，需充分展示团队能力和条件
+- **青年项目**: 可相对薄弱，但需展示独立研究潜力和清晰思路
+
+**NKRD 研究基础**:
+- 强调已取得的自主创新研究成果
+- 展示关键技术和核心数据
+- 青年科学家项目需突出申请人的独立能力和发展潜力
+
 **Writing Strategy**:
 - Present most compelling data that supports your approach
 - Clearly connect preliminary data to proposed aims
@@ -420,7 +524,18 @@ Demonstrate that the project is well-planned and achievable within the proposed 
 - Phase-based structure with exit criteria
 - Demonstration and transition planning
 
-For detailed guidance, refer to `references/timeline_planning.md`.
+**NSFC 年度研究计划** (Mandatory, year-by-year breakdown):
+- Each year must have specific tasks and expected progress
+- Must show logical progression of research
+- Should align with budget and personnel allocation
+- Typically 4 years for General/Key programs, 3 years for Youth program
+
+**NKRD 进度安排**:
+- Must align with assessment metrics timeline
+- Clear phase deliverables
+- Risk analysis and mitigation measures
+
+For detailed guidance, refer to `references/timeline_planning.md` and `references/nsfc_guidelines.md`.
 
 ### 9. Team Qualifications and Collaboration
 
@@ -496,6 +611,23 @@ Develop realistic budgets that align with the proposed work and agency guideline
 - Requires supporting cost data for large procurements
 - Often requires cost-plus or firm-fixed-price structures
 - Travel budget for program meetings
+
+**NSFC (定额补助 / Fixed Amount)**:
+- **No detailed budget required**: Applicants fill in "经费申请说明" (budget description) only
+- **Typical amounts**: General Program ~50万, Youth Program ~30万, Key Program ~200-300万
+- **Categories**: Equipment, operational costs, labor, indirect costs
+- **Key requirement**: Budget should match research scope; no over- or under-budgeting
+- **包干制**: Recipients have flexibility in using funds within categories
+
+**NKRD (Detailed Budget)**:
+- **Itemized budget required**: Must justify each category with detailed calculations
+- **Categories**: Equipment, materials, testing, travel, labor, consulting
+- **Quarterly breakdown** often required
+- **Alignment with milestones**: Budget should align with project phases
+
+**Provincial Funds**:
+- Varies by province, typically follow NSFC or NKRD model
+- Generally lower amounts (5-100万)
 
 **Budget Justification Writing**:
 - Justify each line item in terms of the research plan
@@ -589,7 +721,73 @@ Varies by program office, but generally includes:
 - **What if you're right?** (Implications of your hypothesis)
 - **Who cares?** (Why it matters for national security)
 
-For detailed review criteria by agency, refer to `references/review_criteria.md`.
+### NSFC Review Criteria
+
+**面上项目/青年项目评审标准**:
+
+1. **科学价值** (约30%):
+   - 研究问题的科学意义
+   - 预期成果对学科发展的推动作用
+   - 对国家需求或社会发展的贡献
+
+2. **创新性** (约30%):
+   - 研究思路的新颖程度
+   - 理论或方法的原创性
+   - 对现有认知的突破潜力
+
+3. **研究方案** (约25%):
+   - 技术路线的合理性和可行性
+   - 研究方法的先进性和适用性
+   - 研究计划的周密性和可操作性
+
+4. **研究基础** (约15%):
+   - 申请人及团队的研究能力
+   - 前期工作积累与项目的相关性
+   - 工作条件的保障程度
+
+**优青/杰青额外考察**:
+   - 已取得成果的学术影响力
+   - 独立开展研究的能力
+   - 培养团队和学生的潜力
+   - 未来研究方向的开拓性
+
+### NKRD Review Criteria
+
+**重点专项项目评审标准**:
+
+1. **目标与指南的符合度** (约20%):
+   - 是否紧密对应指南方向
+   - 是否解决指南提出的关键问题
+   - 是否体现全链条设计
+
+2. **研究方案的先进性与可行性** (约25%):
+   - 技术路线是否先进、合理
+   - 研究方法是否科学、可行
+   - 研究计划是否周密、可操作
+
+3. **预期成果的明确性与考核指标** (约20%):
+   - 预期成果是否明确、具体
+   - 考核指标是否可量化、可考核
+   - 成果对专项总体目标的贡献
+
+4. **团队能力与组织管理** (约20%):
+   - 团队结构是否合理、互补
+   - 牵头单位是否有足够的能力和平台
+   - 组织管理机制是否健全
+   - 课题间的协同机制是否清晰
+
+5. **经费预算的合理性** (约15%):
+   - 预算与研究任务的匹配度
+   - 预算测算的依据是否充分
+   - 预算结构是否合理
+
+**青年科学家项目额外特点**:
+   - 更关注申请人本身的科研能力和创新潜力
+   - 弱化论文和头衔要求
+   - 强调独立承担科研任务的能力
+   - 对原创性、探索性研究给予更大包容
+
+For detailed review criteria by agency, refer to `references/review_criteria.md` and `references/nsfc_guidelines.md`.
 
 ## Writing Principles for Competitive Proposals
 
@@ -723,7 +921,45 @@ For detailed review criteria by agency, refer to `references/review_criteria.md`
 - **Young Faculty Award (YFA)**: Early career researchers, up to $500K
 - **Director's Fellowship**: High-risk, paradigm-shifting research
 
-For detailed program guidance, refer to `references/funding_mechanisms.md`.
+### NSFC Program Types
+
+- **面上项目 (General Program)**: ~50万元/4年，支持自主选题基础研究，最普遍的基金类型
+- **青年科学基金 (Youth Program)**: ~30万元/3年，<35岁（男）/<40岁（女），培养独立科研能力
+- **地区科学基金 (Regional Program)**: ~30-40万元/4年，支持特定地区科研人员
+- **重点项目 (Key Program)**: ~200-300万元/5年，深入系统的创新性研究
+- **优秀青年科学基金 (优青)**: ~200万元/3年，<38岁（男）/<40岁（女），培养学术骨干
+- **国家杰出青年科学基金 (杰青)**: ~400万元/5年，<45岁（男）/<48岁（女），培养学术带头人
+- **联合基金 (Joint Funds)**: NSFC与企业/地方政府联合资助，聚焦特定领域
+
+### 国家重点研发计划 (NKRD) Program Types
+
+- **重点专项 (Key Special Projects)**: 面向国家重大需求，多领域覆盖，指南导向
+- **青年科学家项目 (Young Scientists Project)**: ~300-500万元/3年，<40岁，弱化论文，强调目标完成
+- **课题/任务 (Tasks under Projects)**: 重点专项下设课题，需明确分工和协同
+- **揭榜挂帅**: 发布榜单，优势团队揭榜攻关
+- **部省联动**: 中央和地方共同出资、协同实施
+
+### 中国博士后科学基金
+
+- **面上资助 (General Funding)**: 5-8万元/2年，进站18个月内申请
+- **特别资助（站前/站中/站后）**: 15-18万元，分阶段支持优秀博士后
+- **优秀学术专著出版资助**: ~8万元/部
+
+### 省级自然科学基金 (代表性)
+
+- **北京市自然科学基金**: 面上~20万，青年~10万，杰青~100万
+- **上海市自然科学基金**: 面上~20万，青年~10万，探索类~10万
+- **广东省自然科学基金**: 面上~10万，杰青~100万，团队~200万
+- **江苏省自然科学基金**: 青年~20万，面上~10万，杰青~100万
+- **浙江省自然科学基金**: 一般~10万，青年~5-10万，杰青~80万
+
+### 人才计划
+
+- **长江学者 (Chang Jiang Scholars)**: 特聘教授/青年学者，教育部
+- **万人计划 (Ten Thousand Talents)**: 杰出人才/领军人才/青年拔尖，中组部
+- **海外优青/杰青**: 吸引海外人才回国，NSFC
+
+For detailed program guidance, refer to `references/funding_mechanisms.md`, `references/nsfc_guidelines.md`, and `references/nkrdp_guidelines.md`.
 
 ## Resubmission Strategies
 
@@ -759,7 +995,30 @@ For detailed program guidance, refer to `references/funding_mechanisms.md`.
 - Consider program officer feedback
 - May need to wait for next submission cycle
 
-For detailed resubmission guidance, refer to `references/resubmission_strategies.md`.
+### NSFC Resubmission (修改后重报)
+
+**NSFC allows resubmission after revision**:
+- 仔细阅读评审意见，逐条分析问题和不足
+- 针对性地修改申请书中的薄弱环节
+- 创新点不足 → 深化研究思路，突出原创性
+- 研究基础薄弱 → 补充新的初步实验数据或论文
+- 研究方案不合理 → 优化技术路线，增加可行性论证
+- 无正式的"修改说明"要求，但修改应显而易见
+- 可能被同一批或不同专家再次评审
+- 考虑更换申请代码或调整研究方向（如果原方向确实不合适）
+
+**When Not to Resubmit**:
+- 创新点被专家认为不成立
+- 研究基础存在根本性缺陷
+- 研究方向与申请代码不匹配
+- 评审分数过低且无实质性改进可能
+
+**Key Differences from NIH/NSF**:
+- NSFC无A1/A2机制，修改后可按新项目重新申报
+- 需注意限项规定，确保不影响其他在研项目
+- 青年项目修改后可继续申报，直至超龄
+
+For detailed resubmission guidance, refer to `references/resubmission_strategies.md` and `references/nsfc_guidelines.md`.
 
 ## Common Mistakes to Avoid
 
@@ -802,6 +1061,19 @@ For detailed resubmission guidance, refer to `references/resubmission_strategies
 3. **No Broader Impacts**: For NSF, failing to adequately address
 4. **Ignoring Program Priorities**: Not aligning with current emphasis areas
 5. **Late Submission**: Technical issues or rushed preparation
+
+### NSFC-Specific Mistakes
+
+1. **忽视申请代码选择**: 申请代码决定送审方向，选择不当导致专家不匹配 → 仔细研究申请代码，选择最贴切的
+2. **摘要超字数**: NSFC摘要严格400字限制，超出会影响形式审查 → 反复打磨，精确控制在400字以内
+3. **立项依据文献堆砌**: 只罗列文献不做评述 → 批判性分析文献，明确指出现有研究的gap
+4. **研究内容过多**: 面上项目3-4项为宜，青年项目2-3项 → 聚焦核心问题，不贪多
+5. **创新点空泛**: 没有具体支撑的创新声明 → 每个创新点需有论据，谨慎使用"首次""国际领先"
+6. **关键科学问题与技术问题混淆**: 关键科学问题应是本质的科学问题，不是技术实现问题 → 以"机制""规律""关系"等形式表述
+7. **年度计划不具体**: 泛泛而谈，缺乏可操作性 → 每年应有明确的任务和预期进展
+8. **研究基础与申请脱节**: 前期工作与申请内容关联性不强 → 选择最直接相关的成果展示
+9. **忽视中英文摘要一致性**: 中英文摘要内容不一致 → 确保中英文摘要信息对应
+10. **NKRD偏离指南方向**: 申报内容与指南要求不符 → 严格对照指南，逐条回应要求
 
 ## Workflow for Grant Development
 
@@ -888,6 +1160,30 @@ For detailed resubmission guidance, refer to `references/resubmission_strategies
 
 **Critical Tip**: Never wait until the deadline. Portals crash, files corrupt, and emergencies happen. Aim for 48 hours early.
 
+### Domestic Fund Workflow Differences
+
+**NSFC-Specific Workflow**:
+- **Annual deadline**: Typically March (for most programs)
+- **System**: 科学基金网络信息系统 (ISISN)
+- **No page limit in system**: But concise writing is still preferred
+- **Abstract**: 400 Chinese characters (strict), plus English version
+- **No detailed budget**: Only "经费申请说明" required
+- **No biosketch format**: CV uploaded as attachment
+- **Institutional approval**: Required before submission
+- **Result announcement**: Usually August
+
+**NKRD-Specific Workflow**:
+- **Guide release**: Varies by special project, typically Q4 or Q1
+- **Pre-registration**: May require pre-registration in system
+- **Project proposal + Task proposals**: For project-level applications
+- **PPT preparation**: For答辩环节
+- **Institutional coordination**: Multi-institution collaboration requires agreements
+
+**Provincial Funds Workflow**:
+- **Shorter preparation time**: Usually 1-2 months after guide release
+- **Less complex**: Simpler application forms and requirements
+- **Annual or bi-annual**: Varies by province
+
 ## Integration with Other Skills
 
 This skill works effectively with:
@@ -913,9 +1209,19 @@ This skill includes comprehensive reference files covering specific aspects of g
 - `references/team_building.md`: Assembling and presenting effective teams
 - `references/resubmission_strategies.md`: Responding to reviews and revising proposals
 
+### Domestic (Chinese) Agency Resources
+
+- `references/nsfc_guidelines.md`: NSFC program types, application structure, review criteria, and writing strategies
+- `references/nkrdp_guidelines.md`: National Key R&D Program guide-direction requirements, project-task structure, and assessment metrics
+- `references/postdoc_guidelines.md`: China Postdoctoral Science Foundation application guidance
+- `references/provincial_fund_guidelines.md`: Provincial natural science fund strategies for Beijing, Shanghai, Guangdong, Jiangsu, Zhejiang, etc.
+- `references/talent_program_guidelines.md`: Chang Jiang Scholars, Ten Thousand Talents, and other talent program applications
+
 Load these references as needed when working on specific aspects of grant writing.
 
 ## Templates and Assets
+
+### U.S. Agency Templates
 
 - `assets/nsf_project_summary_template.md`: NSF project summary structure
 - `assets/nih_specific_aims_template.md`: NIH specific aims page template
@@ -923,11 +1229,20 @@ Load these references as needed when working on specific aspects of grant writin
 - `assets/budget_justification_template.md`: Budget justification structure
 - `assets/biosketch_templates/`: Agency-specific biosketch formats
 
+### Chinese Agency Templates
+
+- `assets/nsfc_general_program_template.md`: NSFC 面上项目 (General Program) full application template
+- `assets/nsfc_youth_program_template.md`: NSFC 青年科学基金 (Youth Program) application template
+- `assets/nsfc_key_program_template.md`: NSFC 重点项目 (Key Program) application template
+- `assets/nkrdp_youth_scientist_template.md`: 国家重点研发计划青年科学家项目 template
+- `assets/nkrdp_task_template.md`: 国家重点研发计划课题任务书 template
+
 ## Scripts and Tools
 
-- `scripts/compliance_checker.py`: Verify formatting requirements
+- `scripts/compliance_checker.py`: Verify U.S. agency formatting requirements
 - `scripts/budget_calculator.py`: Calculate budgets with inflation and fringe
 - `scripts/deadline_tracker.py`: Track submission deadlines and milestones
+- `scripts/nsfc_compliance_checker.py`: Verify NSFC proposal compliance (title length, abstract length, section completeness, reference count, figure requirements, program-specific checks)
 
 ---
 
