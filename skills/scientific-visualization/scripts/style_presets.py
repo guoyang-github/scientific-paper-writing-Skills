@@ -122,10 +122,18 @@ def apply_publication_style(style_name: str = 'default') -> None:
         - 'cell': Cell Press style
         - 'minimal': Minimal clean style
         - 'presentation': Larger fonts for presentations
+        - 'science_china': Science China / Chinese Science Bulletin style (with Chinese font support)
+        - 'acta_physica': Acta Physica Sinica style (with Chinese font support)
+        - 'journal_computers': Journal of Computers (计算机学报) style (with Chinese font support)
+        - 'chinese_thesis': Chinese thesis/dissertation style (with Chinese font support)
 
     Examples
     --------
     >>> apply_publication_style('nature')
+    >>> fig, ax = plt.subplots()
+    >>> ax.plot([1, 2, 3], [1, 4, 9])
+
+    >>> apply_publication_style('science_china')
     >>> fig, ax = plt.subplots()
     >>> ax.plot([1, 2, 3], [1, 4, 9])
     """
@@ -184,6 +192,74 @@ def apply_publication_style(style_name: str = 'default') -> None:
             'lines.markersize': 8,
         })
 
+    # Chinese journal styles
+    elif style_name == 'science_china':
+        base_style.update({
+            'font.size': 8,
+            'font.family': 'sans-serif',
+            'font.sans-serif': ['SimHei', 'Source Han Sans CN', 'Noto Sans CJK SC',
+                               'WenQuanYi Micro Hei', 'Arial', 'Helvetica', 'DejaVu Sans'],
+            'axes.labelsize': 9,
+            'axes.titlesize': 9,
+            'xtick.labelsize': 8,
+            'ytick.labelsize': 8,
+            'legend.fontsize': 7,
+            'savefig.dpi': 600,
+        })
+
+    elif style_name == 'acta_physica':
+        base_style.update({
+            'font.size': 7,
+            'font.family': 'sans-serif',
+            'font.sans-serif': ['SimHei', 'Source Han Sans CN', 'Noto Sans CJK SC',
+                               'WenQuanYi Micro Hei', 'Arial', 'Helvetica', 'DejaVu Sans'],
+            'axes.labelsize': 8,
+            'axes.titlesize': 8,
+            'xtick.labelsize': 7,
+            'ytick.labelsize': 7,
+            'legend.fontsize': 6,
+            'savefig.dpi': 600,
+        })
+
+    elif style_name == 'journal_computers':
+        base_style.update({
+            'font.size': 9,
+            'font.family': 'sans-serif',
+            'font.sans-serif': ['SimHei', 'Source Han Sans CN', 'Noto Sans CJK SC',
+                               'WenQuanYi Micro Hei', 'Arial', 'Helvetica', 'DejaVu Sans'],
+            'axes.labelsize': 10,
+            'axes.titlesize': 10,
+            'xtick.labelsize': 8,
+            'ytick.labelsize': 8,
+            'legend.fontsize': 8,
+            'legend.frameon': True,
+            'legend.edgecolor': 'black',
+            'savefig.dpi': 300,
+        })
+
+    elif style_name == 'chinese_thesis':
+        base_style.update({
+            'font.size': 10,
+            'font.family': 'serif',
+            'font.serif': ['SimSun', 'Source Han Serif CN', 'Noto Serif CJK SC',
+                          'WenQuanYi Micro Hei', 'Times New Roman', 'DejaVu Serif'],
+            'font.sans-serif': ['SimHei', 'Source Han Sans CN', 'Noto Sans CJK SC',
+                               'WenQuanYi Micro Hei', 'Arial', 'Helvetica', 'DejaVu Sans'],
+            'axes.labelsize': 11,
+            'axes.titlesize': 11,
+            'xtick.labelsize': 10,
+            'ytick.labelsize': 10,
+            'legend.fontsize': 9,
+            'legend.frameon': True,
+            'legend.edgecolor': 'black',
+            'legend.fancybox': False,
+            'axes.spines.top': True,
+            'axes.spines.right': True,
+            'lines.linewidth': 1.8,
+            'lines.markersize': 6,
+            'savefig.dpi': 300,
+        })
+
     elif style_name != 'default':
         print(f"Warning: Style '{style_name}' not recognized. Using 'default'.")
 
@@ -238,7 +314,9 @@ def configure_for_journal(journal: str, figure_width: str = 'single') -> None:
     Parameters
     ----------
     journal : str
-        Journal name: 'nature', 'science', 'cell', 'plos', 'acs', 'ieee'
+        Journal name. U.S. journals: 'nature', 'science', 'cell', 'plos', 'acs', 'ieee'.
+        Chinese journals: 'science_china', 'sci_bulletin', 'acta_physica',
+        'journal_computers', 'chinese_thesis'.
     figure_width : str, default 'single'
         Figure width: 'single' or 'double' column
 
@@ -246,6 +324,10 @@ def configure_for_journal(journal: str, figure_width: str = 'single') -> None:
     --------
     >>> configure_for_journal('nature', figure_width='single')
     >>> fig, ax = plt.subplots()  # Will have correct size for Nature
+
+    >>> configure_for_journal('science_china', figure_width='double')
+    >>> fig, ax = plt.subplots()  # Configured for Science China
+    >>> ax.set_xlabel('Time (s)', fontproperties=chinese_font)
     """
     journal = journal.lower()
 
@@ -280,6 +362,32 @@ def configure_for_journal(journal: str, figure_width: str = 'single') -> None:
             'single_width': 89,
             'double_width': 182,
             'style': 'default',
+        },
+        # Chinese journals
+        'science_china': {
+            'single_width': 82,
+            'double_width': 170,
+            'style': 'science_china',
+        },
+        'sci_bulletin': {
+            'single_width': 82,
+            'double_width': 170,
+            'style': 'science_china',
+        },
+        'acta_physica': {
+            'single_width': 85,
+            'double_width': 170,
+            'style': 'acta_physica',
+        },
+        'journal_computers': {
+            'single_width': 80,
+            'double_width': 160,
+            'style': 'journal_computers',
+        },
+        'chinese_thesis': {
+            'single_width': 140,  # A4 page, larger figures
+            'double_width': 160,
+            'style': 'chinese_thesis',
         },
     }
 

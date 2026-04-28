@@ -1,6 +1,6 @@
 ---
 name: scientific-visualization
-description: "Create publication-ready scientific figures with matplotlib, seaborn, and plotly. Multi-panel layouts, statistical annotations, colorblind-safe palettes, journal-specific formatting (Nature, Cell, Science), and export to PDF/EPS/PNG/TIFF. Includes practical code examples for common plot types from scatter plots to volcano plots."
+description: "Create publication-ready scientific figures with matplotlib, seaborn, and plotly. Multi-panel layouts, statistical annotations, colorblind-safe palettes, journal-specific formatting (Nature, Cell, Science, 中国科学, 科学通报, 计算机学报, 物理学报, Chinese thesis), Chinese font support, and export to PDF/EPS/PNG/TIFF. Includes practical code examples for common plot types from scatter plots to volcano plots."
 allowed-tools: [Read, Write, Edit, Bash]
 ---
 
@@ -14,13 +14,16 @@ Scientific visualization transforms data into clear, accurate figures for public
 
 This skill should be used when:
 - Creating plots or visualizations for scientific manuscripts
-- Preparing figures for journal submission (Nature, Science, Cell, PLOS, etc.)
+- Preparing figures for journal submission (Nature, Science, Cell, PLOS, **中国科学, 科学通报, 计算机学报, 物理学报**, etc.)
+- Preparing figures for **Chinese master's or doctoral dissertations (学位论文)**
 - Ensuring figures are colorblind-friendly and accessible
 - Making multi-panel figures with consistent styling
 - Exporting figures at correct resolution and format
 - Following specific publication guidelines
 - Improving existing figures to meet publication standards
 - Creating figures that need to work in both color and grayscale
+- **Creating figures with Chinese labels, titles, and legends**
+- **Ensuring Chinese fonts render correctly in matplotlib figures**
 
 ## Quick Start Guide
 
@@ -69,6 +72,34 @@ from style_presets import configure_for_journal
 configure_for_journal('nature', figure_width='single')
 ```
 
+### Using Chinese Journal Styles
+
+```python
+import matplotlib.pyplot as plt
+from matplotlib import font_manager
+
+# Option 1: Use Chinese journal style file directly
+plt.style.use('assets/science_china.mplstyle')
+
+# Option 2: Use style_presets.py helper
+from style_presets import configure_for_journal
+configure_for_journal('science_china', figure_width='double')
+
+# Option 3: Use for Chinese thesis/dissertation
+from style_presets import apply_publication_style
+apply_publication_style('chinese_thesis')
+
+# Add Chinese text to figures
+fig, ax = plt.subplots()
+ax.set_xlabel('时间 (秒)', fontsize=12)
+ax.set_ylabel('幅值 (mV)', fontsize=12)
+ax.set_title('实验结果', fontsize=14)
+ax.plot([1, 2, 3], [1, 4, 9], label='实验组')
+ax.plot([1, 2, 3], [2, 3, 5], label='对照组')
+ax.legend()
+plt.show()
+```
+
 ---
 
 # Part 1: Core Principles and Best Practices
@@ -109,6 +140,7 @@ plt.rcParams['axes.prop_cycle'] = plt.cycler(color=okabe_ito)
 
 ## 3. Typography and Text
 
+### English/International Journals
 - Sans-serif fonts: Arial, Helvetica, Calibri
 - Minimum sizes at **final print size**:
   - Axis labels: 7-9 pt
@@ -117,16 +149,57 @@ plt.rcParams['axes.prop_cycle'] = plt.cycler(color=okabe_ito)
 - Sentence case for labels: "Time (hours)" not "TIME (HOURS)"
 - Always include units in parentheses
 
+### Chinese Journals and Theses
+- **Chinese fonts**: SimHei (黑体) for labels/titles, SimSun (宋体) for body text
+- **English fonts in Chinese figures**: Arial or Times New Roman
+- **Minimum sizes** (Chinese characters need slightly larger sizes):
+  - Axis labels: 8-10 pt
+  - Tick labels: 7-9 pt
+  - Chinese labels may need 1-2 pt larger than English equivalents
+- **Font configuration**:
+```python
+import matplotlib.pyplot as plt
+plt.rcParams['font.sans-serif'] = ['SimHei', 'Source Han Sans CN',
+                                    'Noto Sans CJK SC', 'Arial']
+plt.rcParams['axes.unicode_minus'] = False  # Fix minus sign display
+```
+
+**Important**: Ensure Chinese fonts are installed on your system. Common options:
+- **Windows**: SimHei (黑体), SimSun (宋体), Microsoft YaHei (微软雅黑)
+- **Linux**: Noto Sans CJK SC, WenQuanYi Micro Hei, Source Han Sans
+- **macOS**: PingFang SC, Heiti SC, Source Han Sans
+
 ## 4. Figure Dimensions
 
+### International Journals
 - **Nature**: Single 89 mm, Double 183 mm
 - **Science**: Single 55 mm, Double 175 mm
 - **Cell**: Single 85 mm, Double 178 mm
 
+### Chinese Journals
+- **中国科学 / 科学通报**: Single 82 mm, Double 170 mm
+- **物理学报**: Double 170 mm (rarely single column)
+- **计算机学报**: Double 160 mm
+
+### Chinese Thesis/Dissertation (A4)
+- Full width: 140-160 mm
+- Figure height: Typically 100-120 mm
+- Larger fonts for readability
+
 ```python
 from figure_export import check_figure_size
+
+# International journal
 fig = plt.figure(figsize=(3.5, 3))  # 89 mm for Nature
 check_figure_size(fig, journal='nature')
+
+# Chinese journal
+fig = plt.figure(figsize=(3.23, 2.43))  # 82 mm for Science China
+check_figure_size(fig, journal='science_china')
+
+# Chinese thesis (A4)
+fig = plt.figure(figsize=(5.5, 4.1))  # 140 mm width
+check_figure_size(fig, journal='chinese_thesis')
 ```
 
 ## 5. Multi-Panel Figures
@@ -446,16 +519,27 @@ sns.heatmap(data, ax=ax, annot_kws={'fontsize': 8})
 
 ## Scripts
 - **`figure_export.py`**: `save_publication_figure()`, `save_for_journal()`, `check_figure_size()`
-- **`style_presets.py`**: `apply_publication_style()`, `configure_for_journal()`
+- **`style_presets.py`**: `apply_publication_style()`, `configure_for_journal()`, `set_color_palette()`
 
 ## Assets
+
+### International Journal Styles
 - **`color_palettes.py`**: Importable color definitions
-- **`.mplstyle` files**: `publication.mplstyle`, `nature.mplstyle`, `presentation.mplstyle`
+- **`publication.mplstyle`**: General publication style
+- **`nature.mplstyle`**: Nature journal style
+- **`presentation.mplstyle`**: Presentation/large-font style
+
+### Chinese Journal Styles
+- **`science_china.mplstyle`**: 《中国科学》/《科学通报》style (82/170 mm, Chinese font support)
+- **`sci_bulletin.mplstyle`**: 《科学通报》style (same as Science China)
+- **`acta_physica.mplstyle`**: 《物理学报》style (85/170 mm, smaller fonts)
+- **`journal_computers.mplstyle`**: 《计算机学报》style (80/160 mm, B&W optimized)
+- **`chinese_thesis.mplstyle`**: Chinese thesis/dissertation style (A4, larger fonts, serif body)
 
 ## References
 - **`publication_guidelines.md`**: Comprehensive best practices
 - **`color_palettes.md`**: Color usage and accessibility guide
-- **`journal_requirements.md`**: Journal-specific specifications
+- **`journal_requirements.md`**: Journal-specific specifications (Nature, Science, Cell, **中国科学, 科学通报, 计算机学报, 物理学报**)
 - **`matplotlib_examples.md`**: Extended practical code examples
 
 ## Final Checklist
@@ -465,7 +549,7 @@ Before submitting figures, verify:
 - [ ] Resolution meets journal requirements (300+ DPI)
 - [ ] File format is correct (vector for plots, TIFF for images)
 - [ ] Figure size matches journal specifications
-- [ ] All text readable at final size (≥6 pt)
+- [ ] All text readable at final size (≥6 pt for English, ≥7-8 pt for Chinese)
 - [ ] Colors are colorblind-friendly
 - [ ] Figure works in grayscale
 - [ ] All axes labeled with units
@@ -473,5 +557,7 @@ Before submitting figures, verify:
 - [ ] Panel labels present and consistent
 - [ ] No chart junk or 3D effects
 - [ ] Fonts consistent across all figures
+- [ ] **Chinese fonts render correctly (no tofu/boxes)**
+- [ ] **Chinese and English labels use appropriate fonts**
 - [ ] Statistical significance clearly marked
 - [ ] Legend is clear and complete

@@ -283,6 +283,9 @@ Example: `abn1234_Fig1.eps`
 | Cell Press | 85 mm | 178 mm | 300 | 1000 | EPS, PDF |
 | PLOS | 8.3 cm | 17.3 cm | 300 | 600 | EPS, TIFF |
 | ACS | 3.25 in | 7 in | 300 | 600 | TIFF, EPS |
+| Science China | 82 mm | 170 mm | 300 | 600 | PDF, TIFF |
+| Acta Physica | — | 170 mm | 300 | 600 | PDF, EPS |
+| Journal of Computers | — | 160 mm | 300 | 300 | PDF, PNG |
 
 ## Checking Requirements
 
@@ -318,3 +321,106 @@ Example: `abn1234_Fig1.eps`
 - Conference proceedings may have separate requirements
 - Some journals offer figure preparation services (often paid)
 - Supplementary figures may have relaxed requirements compared to main text figures
+
+## Chinese Journals (国内期刊)
+
+### Science China Series (《中国科学》系列)
+
+**Technical Specifications**:
+- **File formats**: PDF (preferred), TIFF, EPS
+- **Resolution**: 300 DPI minimum for all figure types; 600 DPI preferred for line art
+- **Color space**: RGB (online publication); color figures accepted without charge
+- **Dimensions**:
+  - Single column: 82 mm (3.23 inches)
+  - Double column: 170 mm (6.69 inches)
+- **Fonts**:
+  - Chinese fonts: SimHei (黑体) for labels, SimSun (宋体) for body text
+  - English fonts: Arial or Helvetica
+  - Minimum 7-8 pt at final size
+
+**Specific Guidelines**:
+- Panel labels: (a), (b), (c) in lowercase
+- Both Chinese and English captions may be required
+- Figures should be understandable without reading the caption
+- Color figures are encouraged but must be readable in grayscale
+
+### Chinese Science Bulletin (《科学通报》)
+
+**Technical Specifications**:
+- Same specifications as Science China series
+- Color figures free of charge
+- High-resolution images required for cover consideration
+
+### Acta Physica Sinica (《物理学报》)
+
+**Technical Specifications**:
+- **File formats**: PDF, EPS (preferred for line graphs)
+- **Resolution**: 600 DPI for all figure types
+- **Color space**: RGB
+- **Dimensions**:
+  - Double column: 170 mm (physics journals rarely use single column)
+- **Fonts**:
+  - Minimum 7 pt at final size
+  - Chinese labels should use sans-serif fonts (SimHei)
+
+**Specific Guidelines**:
+- Equations in figures should use same format as main text
+- Physical units must follow SI standards
+- Error bars required for experimental data
+
+### Journal of Computers (《计算机学报》)
+
+**Technical Specifications**:
+- **File formats**: PDF, PNG
+- **Resolution**: 300 DPI minimum
+- **Color space**: RGB (but many figures printed in black and white)
+- **Dimensions**:
+  - Double column: 160 mm
+- **Fonts**:
+  - Minimum 8-9 pt for readability
+  - Monospace fonts acceptable for code/algorithm figures
+
+**Specific Guidelines**:
+- Algorithm figures: Use structured pseudocode or flowcharts
+- Network diagrams: Node labels must be readable at final size
+- Performance graphs: Include baseline comparisons
+- Screenshots: Minimum 150 DPI, crop to relevant area
+
+### Common Requirements for Chinese Journals
+
+**Font Requirements**:
+- Chinese characters must use standard fonts (SimHei, SimSun, Source Han Sans)
+- Avoid using rare fonts that may not render correctly
+- Embed fonts in PDF files when possible
+
+**Figure Captions**:
+- Most journals require bilingual captions (Chinese + English)
+- Chinese caption first, English caption below
+- Example format: "图1 实验结果示意图。Fig.1 Schematic of experimental results."
+
+**Color Considerations**:
+- Many Chinese journals still print in black and white
+- Ensure figures are readable in grayscale
+- Use distinct line styles (solid, dashed, dotted) in addition to colors
+
+**File Naming**:
+- Use descriptive names: `Fig1_schematic.pdf`, `Fig2_results.png`
+- Avoid spaces in filenames; use underscores
+
+### Chinese Thesis/Dissertation Figures
+
+**Specifications**:
+- **Page size**: A4 (210 x 297 mm)
+- **Figure width**: Typically 140-160 mm for full-width figures
+- **Resolution**: 300 DPI minimum
+- **Fonts**: SimSun (宋体) for body text, SimHei (黑体) for labels
+- **Color**: Color figures acceptable; ensure grayscale readability
+
+**Caption Format**:
+```
+图3-1  实验装置示意图
+Fig.3-1 Schematic of experimental setup
+```
+- Chapter number - Figure number
+- Chinese caption above the figure
+- English caption below (optional, depending on university requirements)

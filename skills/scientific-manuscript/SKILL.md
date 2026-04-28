@@ -1,6 +1,6 @@
 ---
 name: scientific-manuscript
-description: "Complete scientific manuscript preparation. Write and format research papers for high-impact journals using IMRAD structure, proper citations (APA/AMA/Vancouver/Nature), figures/tables, and reporting guidelines (CONSORT/STROBE/PRISMA). Includes citation management tools, statistical reporting standards, journal-specific formatting, and a two-stage writing process from outline to polished prose."
+description: "Complete scientific manuscript preparation. Write and format research papers for international journals (Nature/Cell/Science/IEEE) and Chinese journals (中国科学/科学通报/计算机学报/物理学报) using IMRAD structure, proper citations (APA/AMA/Vancouver/Nature/GB-T-7714), figures/tables, and reporting guidelines (CONSORT/STROBE/PRISMA). Includes citation management tools, statistical reporting standards, journal-specific formatting, Chinese thesis/dissertation formatting, and a two-stage writing process from outline to polished prose."
 allowed-tools: [Read, Write, Edit, Bash]
 ---
 
@@ -17,11 +17,12 @@ This is the core skill for scientific manuscript preparation—combining AI-driv
 This skill should be used when:
 - Writing or revising any section of a scientific manuscript (abstract, introduction, methods, results, discussion)
 - Structuring a research paper using IMRAD or other standard formats
-- Formatting citations and references in specific styles (APA, AMA, Vancouver, Nature, Chicago, IEEE)
+- Formatting citations and references in specific styles (APA, AMA, Vancouver, Nature, Chicago, IEEE, **GB/T 7714**)
 - Creating, formatting, or improving figures, tables, and data visualizations
 - Applying study-specific reporting guidelines (CONSORT, STROBE, PRISMA, STARD, TRIPOD, ARRIVE)
-- Preparing manuscripts for submission to specific journals (Nature, Cell, Blood, etc.)
-- Searching for papers, verifying citations, and generating BibTeX bibliographies
+- Preparing manuscripts for submission to specific journals (**Nature, Cell, Science, Blood, 中国科学, 科学通报, 计算机学报, 物理学报,  etc.**)
+- **Writing Chinese master's or doctoral dissertations (学位论文) with proper formatting**
+- Searching for papers (PubMed, Google Scholar), verifying citations, and generating BibTeX bibliographies
 - Addressing reviewer comments and revising manuscripts
 
 ## Visual Enhancement with Scientific Illustration
@@ -191,6 +192,83 @@ Document all elements needed for reproducibility:
 - Structured abstract: 250 words
 - Citation style: Numbered (Vancouver)
 
+## Chinese Journal Guidelines
+
+### 《中国科学》系列 (Science China)
+- Language: Chinese text + English abstract (中文刊); Full English (英文刊)
+- Abstract: Chinese 300-500字, English 200-300 words
+- Keywords: 3-8 (both languages)
+- References: GB/T 7714 format, 20-40 recommended
+- Figures: High resolution (≥300 DPI), color figures free
+
+### 《科学通报》(Chinese Science Bulletin)
+- Language: Chinese + English abstract
+- Article types: Research, Reviews, Progress, Letters
+- Abstract: Chinese 300-500字
+- References: GB/T 7714 format
+
+### 《计算机学报》(Journal of Computers)
+- Language: Chinese + English abstract
+- Word limit: ~8000 characters (excluding references)
+- Abstract: Chinese 200-300字, English 150-250 words
+- Keywords: 4-8 (both languages)
+- References: GB/T 7714, 15-30 recommended
+- Figures: Primarily black and white
+
+### 《物理学报》(Acta Physica Sinica)
+- Language: Chinese + English abstract or full English
+- Abstract: Chinese 200-400字, English 200-300 words
+- References: GB/T 7714 format
+- Figures: High resolution, color free
+
+### Common Requirements for Chinese Journals
+- **Citation style**: GB/T 7714-2015 (mandatory)
+- **Figures**: Must be readable in grayscale (many still print B&W)
+- **Author format**: 3 or fewer authors listed fully; 4+ use "et al" / "等"
+- **File formats**: PDF preferred; figures as separate high-res files
+
+For detailed guidelines for each journal, see `references/chinese_journal_guidelines.md`.
+
+## Chinese Dissertation/Thesis Formatting
+
+### Structure
+```
+封面 (统一模板)
+原创性声明 + 版权授权书 (签名)
+中文摘要 (博士1000-1500字, 硕士500-800字)
+英文摘要 (Abstract)
+目录
+正文 (第1章 绪论 → 研究内容 → 结论)
+参考文献 (GB/T 7714)
+附录 (如有)
+致谢
+攻读学位期间取得的研究成果
+```
+
+### Formatting Requirements
+- **Font**: SimSun (宋体) for body text, SimHei (黑体) for headings
+- **English/Numbers**: Times New Roman
+- **Body text size**: 小四 (12pt)
+- **Chapter headings**: 黑体三号 (16pt), centered
+- **Section headings**: 黑体四号 (14pt)
+- **Line spacing**: 1.5倍 or fixed 20-22pt
+- **Margins**: Top 2.5cm, Bottom 2.2cm, Left 2.8-3.0cm, Right 2.2-2.5cm
+- **Page numbers**: Arabic numerals from正文; Roman or none for front matter
+
+### Chapter Numbering
+```
+第1章  ××××
+  1.1  ××××
+    1.1.1  ××××
+```
+
+### Figure/Table Numbering
+- Format: `图1-1`, `表2-3` (chapter-sequence)
+- Figure captions: below figure, centered
+- Table captions: above table, centered
+
+For complete thesis formatting guide, see `references/chinese_thesis_format.md`.
+
 ## Statistical Reporting Standards
 
 ### Continuous Variables
@@ -338,7 +416,16 @@ python scripts/validate_citations.py references.bib \
 - In-text: [1], [2]
 - Reference: [1] J. D. Smith et al., "Title," *IEEE Trans. Pattern Anal. Mach. Intell.*, vol. 45, no. 3, pp. 123–145, 2024.
 
-For complete style guides, see `references/citation_styles.md`.
+**GB/T 7714-2015 (Chinese National Standard)**
+- Two systems: 顺序编码制 (numeric [1]) and 著者-出版年制 (author-year)
+- In-text (顺序编码制): [1], [2-4], [1,3,5-7]
+- In-text (著者-出版年制): (张三等, 2020), (Li et al., 2022)
+- Reference (journal): 张三, 李四, 王五. 题名[J]. 刊名, 2023, 81(5): 456-463.
+- Reference (thesis): 赵六. 学位论文题名[D]. 北京: 清华大学, 2023.
+- Reference (monograph): 黄昆, 韩汝琦. 固体物理学[M]. 北京: 高等教育出版社, 2020.
+- Must include literature type identifier: [J], [M], [D], [C], [P], [S], etc.
+
+For complete style guides, see `references/citation_styles.md` (Western styles) and `references/gbt7714_citation_style.md` (Chinese standard).
 
 ---
 
@@ -479,6 +566,11 @@ For comprehensive field-specific guidance, see `references/writing_principles.md
 - `references/metadata_extraction.md`: Metadata sources and requirements
 - `references/citation_validation.md`: Validation criteria and quality checks
 - `references/bibtex_formatting.md`: BibTeX entry types and formatting rules
+
+### Chinese Resources
+- `references/gbt7714_citation_style.md`: GB/T 7714-2015 Chinese citation standard (complete guide with examples)
+- `references/chinese_journal_guidelines.md`: Submission guidelines for major Chinese journals (中国科学, 科学通报, 计算机学报, 物理学报, etc.)
+- `references/chinese_thesis_format.md`: Master's and doctoral dissertation formatting requirements (学位论文格式规范)
 
 ## Scripts and Tools
 - `scripts/search_google_scholar.py`: Google Scholar search automation
