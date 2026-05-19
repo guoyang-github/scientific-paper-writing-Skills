@@ -36,13 +36,6 @@ This document provides comprehensive guidance for searching multiple literature 
 - **Features**: Influential citations, paper summaries, related papers
 - **Rate limits**: 100 requests/5 minutes with API key
 
-#### Google Scholar
-- **Access**: Web scraping (use cautiously) or manual search
-- **Coverage**: Comprehensive across all fields
-- **Best for**: Finding highly cited papers, conference proceedings, theses
-- **Limitations**: No official API, rate limiting
-- **Export**: Use "Cite" feature for formatted citations
-
 ### Specialized Databases
 
 #### ChEMBL / PubChem
@@ -156,7 +149,7 @@ Search at least 3 complementary databases:
 
 1. **Primary database**: PubMed (biomedical) or arXiv (computational)
 2. **Preprint server**: bioRxiv/medRxiv or arXiv
-3. **Comprehensive database**: Semantic Scholar or Google Scholar
+3. **Comprehensive database**: Semantic Scholar
 4. **Specialized database**: ChEMBL, UniProt, or field-specific
 
 #### Database-Specific Syntax
@@ -249,7 +242,6 @@ All searches must be documented for reproducibility:
 
 #### Forward Citation Search
 Find papers that cite a key paper:
-- Use Google Scholar "Cited by" feature
 - Use OpenAlex or Semantic Scholar APIs
 - Identifies newer research building on seminal work
 
@@ -269,7 +261,7 @@ Review references in key papers:
 ### Author Search
 Follow prolific authors in the field:
 - Search by author name across databases
-- Check author profiles (ORCID, Google Scholar)
+- Check author profiles (ORCID)
 - Review recent publications and preprints
 
 ### Related Article Features

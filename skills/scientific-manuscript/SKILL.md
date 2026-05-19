@@ -22,7 +22,7 @@ This skill should be used when:
 - Applying study-specific reporting guidelines (CONSORT, STROBE, PRISMA, STARD, TRIPOD, ARRIVE)
 - Preparing manuscripts for submission to specific journals (**Nature, Cell, Science, Blood, 中国科学, 科学通报, 计算机学报, 物理学报,  etc.**)
 - **Writing Chinese master's or doctoral dissertations (学位论文) with proper formatting**
-- Searching for papers (PubMed, Google Scholar), verifying citations, and generating BibTeX bibliographies
+- Searching for papers (PubMed, arXiv), verifying citations, and generating BibTeX bibliographies
 - Addressing reviewer comments and revising manuscripts
 
 ## Visual Enhancement with Scientific Illustration
@@ -333,12 +333,6 @@ Each guideline provides checklists ensuring all critical methodological elements
 
 ### Phase 1: Paper Discovery
 
-**Google Scholar Search:**
-```bash
-python scripts/search_google_scholar.py "CRISPR gene editing" \
-  --limit 50 --output results.json
-```
-
 **PubMed Search:**
 ```bash
 python scripts/search_pubmed.py "Alzheimer's disease treatment" \
@@ -561,7 +555,6 @@ For comprehensive field-specific guidance, see `references/writing_principles.md
 - `references/writing_principles.md`: Core principles of scientific communication
 
 ## Citation Management
-- `references/google_scholar_search.md`: Google Scholar search guide
 - `references/pubmed_search.md`: PubMed and E-utilities documentation
 - `references/metadata_extraction.md`: Metadata sources and requirements
 - `references/citation_validation.md`: Validation criteria and quality checks
@@ -573,7 +566,6 @@ For comprehensive field-specific guidance, see `references/writing_principles.md
 - `references/chinese_thesis_format.md`: Master's and doctoral dissertation formatting requirements (学位论文格式规范)
 
 ## Scripts and Tools
-- `scripts/search_google_scholar.py`: Google Scholar search automation
 - `scripts/search_pubmed.py`: PubMed E-utilities client
 - `scripts/extract_metadata.py`: Universal metadata extractor
 - `scripts/validate_citations.py`: Citation validation and verification

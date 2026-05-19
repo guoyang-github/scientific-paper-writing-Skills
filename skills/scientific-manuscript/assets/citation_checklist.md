@@ -253,7 +253,6 @@ If you discover issues at the last minute:
 # https://www.crossref.org/
 
 # Option 2: Search on publisher website
-# Option 3: Google Scholar
 
 # Re-extract metadata
 python scripts/extract_metadata.py --doi CORRECT_DOI

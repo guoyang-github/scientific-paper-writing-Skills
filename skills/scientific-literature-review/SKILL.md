@@ -91,49 +91,11 @@ Select databases appropriate for the domain:
 **General Scientific Literature:**
 - Search arXiv via direct API (preprints in physics, math, CS, q-bio)
 - Search Semantic Scholar via API (200M+ papers, cross-disciplinary)
-- Use Google Scholar for comprehensive coverage
 
 **Specialized Databases:**
 - Use `gget alphafold` for protein structures
 - Use `gget cosmic` for cancer genomics
 - Use `datacommons-client` for demographic/statistical data
-
-### Valyu Semantic Search (Multi-Source)
-
-For cross-database natural language search, use the Valyu semantic search tool:
-
-```bash
-# Locate the script
-LITERATURE_SCRIPT=$(find ~/.claude/plugins/cache -name "search" -path "*/literature-search/*/scripts/*" -type f 2>/dev/null | head -1)
-
-# Search across PubMed, arXiv, bioRxiv, medRxiv simultaneously
-$LITERATURE_SCRIPT "CRISPR gene editing advances" 15
-```
-
-**Advantages:**
-- No API parameter parsing needed — natural language queries
-- Semantic search understands meaning, not just keywords
-- Returns full-text content and image links
-- Unified results from all sources in a single query
-
-**Output format:**
-```json
-{
-  "success": true,
-  "query": "CRISPR gene editing advances",
-  "result_count": 15,
-  "results": [
-    {
-      "title": "Article Title",
-      "url": "https://...",
-      "content": "Full article text with figures...",
-      "source": "pubmed|arxiv|biorxiv|medrxiv",
-      "relevance_score": 0.95,
-      "images": ["https://example.com/figure1.jpg"]
-    }
-  ]
-}
-```
 
 ### Document Search Parameters
 
@@ -412,7 +374,6 @@ Options:
 - `scripts/verify_citations.py`: Verify DOIs and generate formatted citations
 - `scripts/generate_pdf.py`: Convert markdown to professional PDF
 - `scripts/search_databases.py`: Process, deduplicate, and format search results
-- `literature-search-scripts/search` / `search.mjs`: Valyu multi-database semantic search
 
 **Assets:**
 - `assets/review_template.md`: Complete literature review template
@@ -427,7 +388,6 @@ Options:
 - Cochrane Handbook: https://training.cochrane.org/handbook
 - AMSTAR 2: https://amstar.ca/
 - MeSH Browser: https://meshb.nlm.nih.gov/search
-- Valyu docs: https://docs.valyu.ai
 
 ## Dependencies
 

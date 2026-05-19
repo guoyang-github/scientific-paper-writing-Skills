@@ -835,5 +835,5 @@ Key strategies:
 - Use E-utilities API for automation
 - Document search strategy for reproducibility
 
-For broader coverage across disciplines, complement with Google Scholar.
+For broader coverage across disciplines, complement with arXiv or Semantic Scholar.
 

@@ -159,15 +159,7 @@ Use WebSearch for:
 - Find their lab website for unpublished work
 - Identify key research groups in the field
 
-#### 4. Use Google Scholar Approaches
-
-**Strategies:**
-- Use "Cited by" to find newer related work
-- Use "Related articles" to expand search
-- Set date ranges to focus on recent work
-- Use author: operator to find specific researchers
-
-#### 5. Combine General and Specific Terms
+#### 4. Combine General and Specific Terms
 
 **Structure:**
 - Specific phenomenon + general concept
