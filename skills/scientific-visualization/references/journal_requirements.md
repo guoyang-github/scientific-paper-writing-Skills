@@ -1,3 +1,10 @@
+<!-- Reference Metadata
+Type: journal-policy
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 动态内容，建议定期核对期刊官方最新要求
+-->
+
 # Journal-Specific Figure Requirements
 
 ## Overview

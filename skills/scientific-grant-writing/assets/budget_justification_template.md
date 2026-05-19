@@ -29,11 +29,11 @@ The PI will provide overall scientific leadership, supervise all research activi
 - Years 2-5: [include escalation if applicable]
 
 **Example**:
-*Principal Investigator: Dr. Jane Smith, Associate Professor of Biology*
+*Principal Investigator: Dr. [Name], Associate Professor of Biology*
 
 *Effort*: 2.5 calendar months (21% FTE) per year
 
-*Justification*: Dr. Smith will provide overall project leadership including: (1) supervising all experimental work and data analysis for Aims 1-3, (2) weekly mentoring meetings with 3 graduate students and 2 postdocs, (3) coordinating with collaborators at partner institutions, (4) analyzing multi-omics datasets and interpreting results, (5) preparing manuscripts and presenting at conferences, and (6) managing budget and reporting to NIH. 2.5 months effort is necessary for a project of this scope involving multiple aims, techniques, and personnel. Dr. Smith's remaining effort supports teaching (3 months), other research projects (4 months), and administrative duties (2.5 months).
+*Justification*: The PI will provide overall project leadership including: (1) supervising all experimental work and data analysis for Aims 1-3, (2) weekly mentoring meetings with 3 graduate students and 2 postdocs, (3) coordinating with collaborators at partner institutions, (4) analyzing multi-omics datasets and interpreting results, (5) preparing manuscripts and presenting at conferences, and (6) managing budget and reporting to NIH. 2.5 months effort is necessary for a project of this scope involving multiple aims, techniques, and personnel. The PI's remaining effort supports teaching (3 months), other research projects (4 months), and administrative duties (2.5 months).
 
 *Calculation*: 
 - Year 1: $120,000 × 0.2083 = $25,000
@@ -352,11 +352,11 @@ List any other direct costs (subawards, animal costs, computing time, etc.)
 Detailed budget and justification from [institution] are included as a subaward/consortium application.
 
 **Example**:
-*University of California San Diego Subaward*
+*Collaborating Institution Subaward*
 
 *Total costs*: $100,000/year
 
-*Justification*: UCSD will perform all mass spectrometry-based metabolomics and proteomics analyses for Aims 1-2. Dr. Michael Williams, Director of the UCSD Metabolomics Core, will lead these efforts. This collaboration is essential because our institution lacks the specialized mass spectrometry platforms (Orbitrap Fusion, QTOF) and expertise required for these analyses. UCSD has extensive experience with T2D metabolomics and proteomics, having processed >5,000 clinical samples.
+*Justification*: The collaborating institution will perform all mass spectrometry-based metabolomics and proteomics analyses for Aims 1-2. The Director of their Metabolomics Core will lead these efforts. This collaboration is essential because our institution lacks the specialized mass spectrometry platforms (Orbitrap Fusion, QTOF) and expertise required for these analyses. The collaborator has extensive experience with T2D metabolomics and proteomics, having processed >5,000 clinical samples.
 
 *Work to be performed*:
 - Sample processing and metabolite/protein extraction (Years 1-3)
@@ -364,7 +364,7 @@ Detailed budget and justification from [institution] are included as a subaward/
 - Data processing, quality control, and statistical analysis
 - Quarterly meetings to discuss results and plan analyses
 
-*Budget includes*: Personnel (50% technician, 10% Dr. Williams), supplies, and instrument time. Detailed subaward budget attached.
+*Budget includes*: Personnel (50% technician, 10% Core Director), supplies, and instrument time. Detailed subaward budget attached.
 
 *Note*: Consortium F&A limited to 8% of total costs per NIH policy.
 

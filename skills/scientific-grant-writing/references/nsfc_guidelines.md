@@ -1,3 +1,10 @@
+<!-- Reference Metadata
+Type: funding-policy
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 动态内容，建议定期核对资助机构官方最新指南
+-->
+
 # 国家自然科学基金委员会 (NSFC) 申请指南
 
 ## 概述

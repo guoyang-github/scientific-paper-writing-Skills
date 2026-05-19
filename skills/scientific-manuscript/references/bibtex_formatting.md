@@ -1,3 +1,10 @@
+<!-- Reference Metadata
+Type: reference
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 技术参考文档
+-->
+
 # BibTeX Formatting Guide
 
 Comprehensive guide to BibTeX entry types, required fields, formatting conventions, and best practices.

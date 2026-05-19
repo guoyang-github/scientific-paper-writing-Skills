@@ -1,3 +1,10 @@
+<!-- Reference Metadata
+Type: guideline
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 相对稳定的最佳实践指南
+-->
+
 # Scientific Talk Types Guide
 
 ## Overview

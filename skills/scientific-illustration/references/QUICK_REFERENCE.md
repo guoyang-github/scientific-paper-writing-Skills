@@ -1,147 +1,151 @@
-# Scientific Schematics - Quick Reference
+<!-- Reference Metadata
+Type: reference
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 工具参考文档
+-->
 
-**How it works:** Describe your diagram → the script auto-detects the best backend and generates it
+# Scientific Illustration - Quick Reference
 
-## Setup (One-Time)
+## Four Paths to Publication-Quality Diagrams
 
-### Option A: External API (highest quality)
+| Path | Needs | Best For | Output |
+|------|-------|----------|--------|
+| **Code-Based** | Python + packages | Reproducible, precise diagrams | PDF/SVG (vector) |
+| **LLM Native** | Claude Code / image-capable LLM | Quick drafts, artistic content | PNG |
+| **AI API** | API key + config | Same as LLM Native, via service | PNG |
+| **Manual** | BioRender, Inkscape, etc. | Biological schematics, molecules | PDF/SVG |
 
-```bash
-# Get API key from https://openrouter.ai/keys
-export OPENROUTER_API_KEY='sk-or-v1-your_key_here'
+---
 
-# Add to shell profile for persistence
-echo 'export OPENROUTER_API_KEY="sk-or-v1-your_key"' >> ~/.bashrc  # or ~/.zshrc
+## Path Selection (30 Seconds)
+
+```
+Need it NOW?
+  YES → Using Claude Code? → YES → LLM Native (fastest)
+                    → NO → API configured? → YES → AI API
+                                          → NO → Code-Based (still fast)
+  NO  → Biological/mechanistic? → YES → Manual (BioRender)
+                          → NO → Need reproducibility? → YES → Code-Based
+                                                      → NO → LLM Native
 ```
 
-### Option B: Local Graphviz (no API key)
+---
 
+## Path 1: Code-Based (Zero Configuration)
+
+**Install once:**
 ```bash
-pip install graphviz
-# Ubuntu/Debian: sudo apt-get install graphviz
-# macOS: brew install graphviz
+pip install matplotlib networkx numpy
+# Optional: pip install schemdraw
 ```
 
-### Option C: Spec Fallback (no dependencies)
-
-No setup needed. Generates a JSON spec file for manual generation.
-
-## Basic Usage
-
-```bash
-# Describe your diagram, the script creates it using the best available backend
-python scripts/generate_schematic.py "your diagram description" -o output.png
+**Block diagram (Matplotlib):**
+```python
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+# See SKILL.md Part 3.1 for complete examples
 ```
 
-## Common Examples
-
-### CONSORT Flowchart
-```bash
-python scripts/generate_schematic.py \
-  "CONSORT flow: screened n=500, excluded n=150, randomized n=350" \
-  -o consort.png
+**Flowchart with branching (NetworkX):**
+```python
+import networkx as nx
+import matplotlib.pyplot as plt
+# See SKILL.md Part 3.2 for CONSORT example
 ```
 
-### Neural Network
-```bash
-python scripts/generate_schematic.py \
-  "Transformer architecture with encoder and decoder stacks" \
-  -o transformer.png
+**Circuit (Schemdraw):**
+```python
+import schemdraw
+import schemdraw.elements as elm
+# See SKILL.md Part 3.3
 ```
 
-### Biological Pathway
-```bash
-python scripts/generate_schematic.py \
-  "MAPK pathway: EGFR → RAS → RAF → MEK → ERK" \
-  -o mapk.png
+**Output**: `plt.savefig('figure.pdf')` — direct vector output.
+
+---
+
+## Path 2: LLM Native (Claude Code)
+
+No setup. Use the optimized prompt template from SKILL.md Part 2.2:
+
+```
+Create a publication-quality scientific diagram:
+- Clean white background, high contrast
+- Sans-serif fonts, min 10pt
+- Colorblind-friendly (Okabe-Ito palette)
+- Logical left-to-right flow
+- No overlapping text
+- No figure numbers inside image
+
+USER REQUEST: {your description}
+Document type: journal (threshold: 8.5/10)
 ```
 
-### Circuit Diagram
+Claude generates the image directly. No scripts, no APIs.
+
+---
+
+## Path 3: AI API
+
+**Setup:**
 ```bash
-python scripts/generate_schematic.py \
-  "Circuit with op-amp, resistors, and capacitors" \
-  -o circuit.png
+export OPENROUTER_API_KEY='sk-or-v1-your_key'
+# Or domestic provider: DASHSCOPE_API_KEY, MOONSHOT_API_KEY, etc.
 ```
 
-## Backend Selection
-
+**Run:**
 ```bash
-# Auto-detect (default)
-python scripts/generate_schematic.py "diagram" -o out.png
-
-# Force API
-python scripts/generate_schematic.py "diagram" -o out.png --mode api
-
-# Force Graphviz
-python scripts/generate_schematic.py "diagram" -o out.png --mode graphviz
-
-# Force Spec
-python scripts/generate_schematic.py "diagram" -o out.png --mode spec
+python scripts/generate_schematic.py "diagram description" -o output.png --doc-type journal
 ```
 
-## Document Types
+---
 
-| Type | Threshold | Use For |
-|------|-----------|---------|
+## Path 4: Manual Tools
+
+| Tool | Best For | Cost |
+|------|---------|------|
+| BioRender | Biological schematics | ~$99/mo academic |
+| Inkscape | Vector editing | Free |
+| Affinity Designer | Professional hybrid | ~$55 one-time |
+| ChimeraX / PyMOL | Molecular structures | Free (academic) |
+
+---
+
+## Quality Thresholds
+
+| Document Type | Threshold | Use For |
+|---------------|-----------|---------|
 | journal | 8.5/10 | Nature, Science, peer-reviewed |
 | conference | 8.0/10 | Conference papers |
 | thesis | 8.0/10 | Dissertations |
 | grant | 8.0/10 | Grant proposals |
 | preprint | 7.5/10 | arXiv, bioRxiv |
-| report | 7.5/10 | Technical reports |
 | poster | 7.0/10 | Academic posters |
-| presentation | 6.5/10 | Slides, talks |
+| presentation | 6.5/10 | Slides |
 
-```bash
-python scripts/generate_schematic.py "diagram" -o out.png --doc-type journal
-```
-
-## Options
-
-| Option | Description | Example |
-|--------|-------------|---------|
-| `-o, --output` | Output file path | `-o figures/diagram.png` |
-| `--doc-type` | Quality threshold | `--doc-type journal` |
-| `--iterations` | Max attempts (1-2) | `--iterations 2` |
-| `--mode` | Force backend | `--mode graphviz` |
-| `-v, --verbose` | Detailed output | `-v` |
-
-## Prompt Tips
-
-**Good prompts** (specific, detailed):
-- "CONSORT flowchart showing participant flow from screening (n=500) through randomization"
-- "Transformer architecture with encoder on left, decoder on right, multi-head attention"
-- "Block diagram: sensors → ESP32 → WiFi → cloud → mobile app"
-
-**Avoid vague prompts**:
-- "Make a flowchart" → too generic
-- "Neural network" → specify type and components
-
-## Backend Behavior
-
-| Backend | Requirements | Output | Best For |
-|---------|-------------|--------|----------|
-| API | config + env var | PNG | All diagram types |
-| Graphviz | `graphviz` package | PNG | Structured diagrams |
-| Spec | None | JSON spec | Fallback / LLM manual |
-
-## Troubleshooting
-
-**"No image data in API response"**: API key invalid or model unavailable. Check config.
-
-**"Graphviz system binary 'dot' not found"**: Install system graphviz package.
-
-**Spec JSON generated**: No backend available. Use the optimized prompt in the JSON to generate manually.
+---
 
 ## Quick Checklist
 
-Before generating:
-- [ ] Prompt describes type, components, flow, labels
-- [ ] Document type appropriate for target venue
-- [ ] Output path includes figures/ directory
+Before submitting any diagram:
+- [ ] Format: PDF/SVG for vector, PNG for raster (300+ DPI)
+- [ ] No overlapping elements or text
+- [ ] Colorblind-safe palette (Okabe-Ito)
+- [ ] Works in grayscale
+- [ ] Text ≥ 7-8 pt at final size
+- [ ] All components labeled
+- [ ] Consistent with other figures
+- [ ] Caption written, abbreviations defined
 
-After generating:
-- [ ] Image opens correctly
-- [ ] Text is readable
-- [ ] No overlapping elements
-- [ ] Colors work in grayscale
+---
+
+## Troubleshooting
+
+| Problem | Solution |
+|---------|----------|
+| No API key | Use **Code-Based** path (Matplotlib/NetworkX) |
+| Graphviz too simple | Use **NetworkX** for branching, **Matplotlib** for custom layouts |
+| Need biological icons | Use **BioRender** or **Inkscape** |
+| Quick draft needed | Use **LLM Native** (Claude direct generation) |
+| Must be reproducible | Use **Code-Based** path, version-control the .py file |

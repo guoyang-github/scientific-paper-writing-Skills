@@ -1,3 +1,10 @@
+<!-- Reference Metadata
+Type: reference
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 技术参考文档
+-->
+
 # SKILL 3: Optimization Function Selection
 
 ## Overview
@@ -22,7 +29,7 @@ Scientists must actively work against these defaults by choosing the right metri
 
 ### Phase 1: Project Categorization (5 minutes)
 
-First, Claude should determine what type of project the user is pursuing:
+First, the assistant should determine what type of project the user is pursuing:
 
 **Question 1: What is the primary goal?**
 A. Understand how biology works (fundamental knowledge)
@@ -41,7 +48,7 @@ D. Something else (please describe)
 - General public or specific communities?
 - All of the above?
 
-Based on the answers, Claude should help identify the right optimization function.
+Based on the answers, the assistant should help identify the right optimization function.
 
 ### Phase 2: Understanding the Three Main Frameworks
 
@@ -214,7 +221,7 @@ For your project and two alternatives (either from literature or hypothetical):
 
 ### Phase 7: Value System Discussion
 
-This is where Claude explicitly discusses the user's belief system about what matters:
+This is where the assistant explicitly discusses the user's belief system about what matters:
 
 **Questions for Reflection:**
 
@@ -249,7 +256,7 @@ This is where Claude explicitly discusses the user's belief system about what ma
 
 ### Phase 8: Literature Benchmarking
 
-Claude should use PubMed to benchmark impact in the user's area:
+the assistant should use PubMed to benchmark impact in the user's area:
 
 **Searches should include:**
 
@@ -305,7 +312,7 @@ Once the framework is selected, here's how to lead with it:
 
 ## Output Deliverable
 
-Claude should produce a **2-page Impact Assessment Document**:
+the assistant should produce a **2-page Impact Assessment Document**:
 
 ### Page 1: Framework and Scoring
 
@@ -469,12 +476,12 @@ Reference projects plotted for context
 
 ## Getting Started
 
-Claude should begin Phase 1 by asking:
+the assistant should begin Phase 1 by asking:
 1. What is the primary goal? (A/B/C/D)
 2. What would success look like in 3-5 years?
 3. Who cares if this succeeds?
 
-Together, Claude and the user will select the right optimization function and position the work for maximum impact.
+Together, the assistant and the user will select the right optimization function and position the work for maximum impact.
 
 ---
 

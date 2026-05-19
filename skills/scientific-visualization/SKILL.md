@@ -546,6 +546,12 @@ sns.heatmap(data, ax=ax, annot_kws={'fontsize': 8})
 
 Before submitting figures, verify:
 
+### Universal Quality Checklist
+- [ ] **Overlapping labels**: Text does not visually collide on axes or legend
+- [ ] **Clipped text**: No labels or titles cut off at figure edge (`tight_layout()` or `constrained_layout`)
+- [ ] **Missing axes or legends**: All axes have labels with units; legends present for multi-series plots
+- [ ] **Empty plot areas**: Data is actually rendered (check filtering, column names, plot args)
+- [ ] **Overcrowded data**: Points do not merge into an unreadable mass (use `alpha`, hexbin, or density plots)
 - [ ] Resolution meets journal requirements (300+ DPI)
 - [ ] File format is correct (vector for plots, TIFF for images)
 - [ ] Figure size matches journal specifications
@@ -561,3 +567,64 @@ Before submitting figures, verify:
 - [ ] **Chinese and English labels use appropriate fonts**
 - [ ] Statistical significance clearly marked
 - [ ] Legend is clear and complete
+
+### Journal-Specific Figure Submission Guides
+
+Detailed per-journal specifications (resolution tiers, format preferences, font requirements, panel label conventions, image integrity policies, Python validation scripts, and pre-submission checklists) are maintained in separate reference files:
+
+| Journal | Key Distinction | Reference File |
+|---------|----------------|----------------|
+| **Nature** | Lowercase bold labels (a, b, c); RGB preferred; 300+ DPI; max 10 MB; Helvetica/Arial | `references/nature_figure_guide.md` |
+| **Cell** | Uppercase bold labels (A, B, C); three-tier resolution (300/500/1000 DPI); Avenir preferred; strict no-clone-tool policy | `references/cell_figure_guide.md` |
+| **Science** | Two-stage submission (150 DPI initial → 300+ revised); Myriad font; disclose nonlinear (gamma) adjustments in caption | `references/science_figure_guide.md` |
+| **PNAS** | *Italicized* uppercase labels (*A*, *B*, *C*); **strict RGB-only** (CMYK rejected); automated image screening | `references/pnas_figure_guide.md` |
+| **NEJM** | Line art 1200 DPI; editable vector preferred (AI/EPS/SVG); **do NOT submit medical illustrations** (in-house redraw); patient de-identification mandatory | `references/nejm_figure_guide.md` |
+| **The Lancet** | **Times New Roman** (serif); editable formats preferred (PowerPoint/Word/SVG); submit at **120%** of publication size; in-house redraw | `references/lancet_figure_guide.md` |
+| **eLife** | Striking image 1800×900 px (no text); figure supplement naming (`Figure X--Figure Supplement Y`); routine screening; selective enhancement = misconduct | `references/elife_figure_guide.md` |
+| **Cancer Research** | Hierarchical labels (Ai, Aii, Bi); max 7 display items; legends must include technical + biological replicate counts | `references/cancer_research_figure_guide.md` |
+
+For a quick cross-journal comparison table (widths, resolutions, formats), see `references/journal_requirements.md`.
+
+**Universal image integrity rules (COPE-aligned across all journals):**
+- Apply brightness/contrast adjustments **uniformly to the entire image** only
+- Never selectively enhance specific regions (e.g., one gel lane) — this is data manipulation
+- Keep scale bars on separate layers (not flattened into image)
+- Do NOT outline text in vector files (must remain editable)
+- Retain original unprocessed data for editor/reviewer requests
+
+**Python validation template** (`scripts/validate_figure.py`):
+```python
+from PIL import Image
+import os
+
+def validate_figure(image_path, min_dpi=300, max_mb=10, required_mode='RGB'):
+    """Generic figure validation — customize per-journal rules."""
+    img = Image.open(image_path)
+    issues = []
+    dpi = img.info.get('dpi', (72, 72))
+    if dpi[0] < min_dpi or dpi[1] < min_dpi:
+        issues.append(f"Resolution {dpi[0]}x{dpi[1]} DPI below {min_dpi}")
+    if required_mode and img.mode != required_mode:
+        issues.append(f"Color mode {img.mode}; {required_mode} recommended")
+    size_mb = os.path.getsize(image_path) / (1024 * 1024)
+    if size_mb > max_mb:
+        issues.append(f"File size {size_mb:.1f} MB exceeds {max_mb} MB")
+    print(f"=== Validation: {os.path.basename(image_path)} ===")
+    print(f"Dimensions: {img.size[0]} x {img.size[1]} px | DPI: {dpi[0]} x {dpi[1]} | Mode: {img.mode}")
+    if issues:
+        print(f"ISSUES ({len(issues)}):", *issues, sep="\n  - ")
+    else:
+        print("All checks PASSED")
+    return len(issues) == 0
+```
+
+---
+
+## Integration with Other Skills
+
+This skill connects to the broader research workflow:
+
+- **scientific-manuscript** — Figures created here are embedded into papers; follow journal-specific figure guidelines for resolution, format, and dimensions
+- **scientific-illustration** — Data plots and conceptual diagrams complement each other in publications; use consistent color palettes across both
+- **scientific-peer-review** — Apply figure quality standards (resolution, labeling, colorblind accessibility) when evaluating others' visualizations
+- **scientific-communication** — Conference slides and posters reuse figures from manuscripts; adapt sizing and typography for each medium

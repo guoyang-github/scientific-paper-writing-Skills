@@ -170,8 +170,10 @@ class GraphvizBackend(Backend):
                 "success": False,
                 "error": (
                     "Prompt does not match any supported structured diagram type. "
-                    "Graphviz backend supports: flowcharts, hierarchies, networks, trees, block diagrams. "
-                    "For free-form or artistic diagrams, use the API backend or LLM Native mode."
+                    "Graphviz backend supports only simple linear diagrams: flowcharts, hierarchies, "
+                    "networks, trees, block diagrams (all rendered as node chains). "
+                    "For branching diagrams or precise control, use Code-Based paths (NetworkX/Matplotlib) "
+                    "or LLM Native mode. See SKILL.md Part 3 for code examples."
                 ),
                 "mode": "graphviz",
                 "fallback_to_spec": True

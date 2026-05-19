@@ -2,9 +2,14 @@
 """
 Generate scientific schematics with auto-detected backend.
 
+NOTE: This script is ONE of four paths in the scientific-illustration skill.
+For zero-configuration publication-quality diagrams, consider Code-Based paths
+(NetworkX/Matplotlib/Schemdraw) documented in SKILL.md Part 3.
+
 Three backends are tried in order:
 1. API      - External image generation API (if config + key available)
-2. Graphviz - Local structured diagram generation (if graphviz installed)
+2. Graphviz - Local structured diagram generation (if graphviz installed).
+              LIMITATION: only linear chain diagrams. No branching.
 3. Spec     - Fallback: generate task specification JSON for LLM/agent
 
 Usage:
@@ -24,8 +29,12 @@ def main():
         epilog="""
 Backends (auto-selected):
   api      - External AI API (requires config/ai_models.json + API key env var)
-  graphviz - Local structured diagrams (requires graphviz installed)
+  graphviz - Local structured diagrams (requires graphviz installed).
+             LIMITATION: only simple linear chains. Use NetworkX/Matplotlib for branching diagrams.
   spec     - Generate task spec JSON (fallback, no dependencies)
+
+For zero-configuration publication-quality diagrams, see SKILL.md Part 3:
+  Code-Based paths: NetworkX, Matplotlib, Schemdraw (no API keys needed)
 
 Document Types (quality thresholds):
   journal      8.5/10  - Nature, Science, peer-reviewed journals

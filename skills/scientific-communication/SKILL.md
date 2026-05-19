@@ -112,11 +112,62 @@ USER REQUEST: {your slide description}
 
 ### Mode 3: Local PPTX (Zero Configuration)
 
-If no API is configured but `python-pptx` is installed, the script generates structured `.pptx` slides.
+If no API is configured but `python-pptx` is installed, the script generates structured `.pptx` slides with multiple academic layouts, themes, chart embedding, and QA validation.
 
+**Install:**
 ```bash
 pip install python-pptx
-python scripts/generate_slide_image.py "slide description" -o output.pptx
+```
+
+**Supported Layouts:**
+
+| Layout | Trigger | Description |
+|--------|---------|-------------|
+| `title` | `[LAYOUT: title]` or starts with "Title/Cover" | Title slide with subtitle, author, date |
+| `content` | Default / `[LAYOUT: content]` | Title + bullet points (up to 6) |
+| `two_column` | `[LAYOUT: two_column]` or "two column/compare" | Side-by-side comparison |
+| `image_text` | `[LAYOUT: image_text]` or `IMAGE:` path | Image left + text right |
+| `chart` | `[LAYOUT: chart]` or `DATA:` marker | Title + matplotlib chart from data |
+| `table` | `[LAYOUT: table]` or `TABLE:` marker | Title + data table |
+| `full_image` | `[LAYOUT: full_image]` | Full-slide image with caption |
+
+**Supported Themes:**
+
+| Theme | Trigger | Style |
+|-------|---------|-------|
+| `light` | Default | White background, dark text, blue accent (Okabe-Ito) |
+| `dark` | `[THEME: dark]` or "dark background" | Deep blue background, white text, gold accent |
+| `minimal` | `[THEME: minimal]` | Light gray, Helvetica/Arial, orange accent |
+
+**Examples:**
+
+```bash
+# Title slide
+python scripts/generate_slide_image.py "[LAYOUT: title] My Research\nSubtitle: A Review\nAuthor: Dr. Smith" -o title.pptx
+
+# Content slide (auto-detected)
+python scripts/generate_slide_image.py "Introduction\n- Background\n- Motivation" -o intro.pptx
+
+# Chart slide with data
+python scripts/generate_slide_image.py "[LAYOUT: chart] Accuracy Over Time\nDATA: x=[1,2,3,4,5], y=[0.82,0.88,0.91,0.93,0.95]" -o chart.pptx
+
+# Table slide
+python scripts/generate_slide_image.py "[LAYOUT: table] Comparison\nTABLE: Method | Acc | F1\nA | 0.95 | 0.92\nB | 0.91 | 0.88" -o table.pptx
+
+# Image + text slide
+python scripts/generate_slide_image.py "[LAYOUT: image_text] Methods\nIMAGE: figures/method.png\n- Data collection\n- Preprocessing" -o methods.pptx
+
+# Dark theme
+python scripts/generate_slide_image.py "[THEME: dark] Results\n- Finding 1\n- Finding 2" -o dark_slide.pptx
+```
+
+**Visual-only mode:**
+```bash
+# Generate a matplotlib chart directly
+python scripts/generate_slide_image.py "DATA: x=[1,2,3], y=[4,5,6]" -o chart.png --visual-only
+
+# Generate a diagram from keywords
+python scripts/generate_slide_image.py "Neural network architecture diagram" -o diagram.png --visual-only
 ```
 
 ### Mode 4: Spec Fallback (No Dependencies)
@@ -146,7 +197,7 @@ Create a detailed plan for your presentation before generating:
 ## Slide 1: Title Slide
 - Title: "Machine Learning: From Theory to Practice"
 - Subtitle: "AI Conference 2025"
-- Speaker: Dr. Jane Smith
+- Speaker: Author Name
 - Visual: Modern abstract background
 
 ## Slide 2: Introduction
@@ -180,7 +231,7 @@ Use the `generate_slide_image.py` script to create each slide. The script auto-d
 **Example:**
 ```bash
 # Title slide (first slide - establishes the style)
-python scripts/generate_slide_image.py "Title slide: 'Machine Learning: From Theory to Practice'. Subtitle: 'AI Conference 2025'. Speaker: Dr. Jane Smith. FORMATTING GOAL: Dark blue background (#1a237e), white text, gold accents (#ffc107), minimal design, sans-serif fonts, generous margins." -o slides/01_title.png
+python scripts/generate_slide_image.py "Title slide: 'Machine Learning: From Theory to Practice'. Subtitle: 'AI Conference 2025'. Speaker: Author Name. FORMATTING GOAL: Dark blue background (#1a237e), white text, gold accents (#ffc107), minimal design, sans-serif fonts, generous margins." -o slides/01_title.png
 
 # Content slide with citations
 python scripts/generate_slide_image.py "Slide titled 'Why Machine Learning Matters'. Three key points with icons. CITATIONS: Include at bottom: (LeCun et al., 2015; Goodfellow et al., 2016). FORMATTING GOAL: Dark blue background, white text, gold accents." -o slides/02_intro.png
@@ -244,7 +295,7 @@ python scripts/generate_slide_image.py "Neural network architecture diagram. Cle
 
 ## Overview
 
-Research posters are a critical medium for scientific communication at conferences, symposia, and academic events. This section provides guidance for creating professional, visually appealing research posters using LaTeX packages (beamerposter, tikzposter, baposter).
+Research posters are a critical medium for scientific communication at conferences, symposia, and academic events. This section covers end-to-end poster creation: package selection, layout, typography, color schemes, figure integration, and quality control for print and digital display.
 
 ## When to Use Posters
 
@@ -328,7 +379,115 @@ POSTER FORMAT REQUIREMENTS (STRICTLY ENFORCE):
 | Labels/captions | 36pt+ | "readable from 6 feet" |
 | Body text | 24pt+ | "poster-readable", "large text" |
 
-## Poster Best Practices
+---
+
+## LaTeX Poster Deep Guide
+
+For researchers creating posters with LaTeX, three major packages are available:
+
+| Package | Architecture | Best For | Learning Curve |
+|---------|-------------|----------|---------------|
+| **beamerposter** | Beamer extension | Traditional academic posters, institutional branding | Low (if you know Beamer) |
+| **tikzposter** | TikZ-based blocks | Modern colorful designs, custom graphics | Medium |
+| **baposter** | Box-based grid | Multi-column layouts, consistent spacing | Low |
+
+### Package Selection Decision Tree
+```
+Start: What is your design priority?
+├── Institutional branding / existing Beamer theme?
+│   └── YES → beamerposter
+├── Modern, colorful, custom TikZ graphics?
+│   └── YES → tikzposter
+├── Structured multi-column grid with minimal setup?
+│   └── YES → baposter
+└── Not sure → tikzposter (most flexible default)
+```
+
+### Poster Dimensions and Orientation
+
+| Standard | Size | Region |
+|----------|------|--------|
+| **A0** | 841 × 1189 mm | Europe (most common) |
+| **A1** | 594 × 841 mm | Europe (smaller venues) |
+| **36 × 48 in** | 914 × 1219 mm | North America (standard) |
+| **42 × 56 in** | 1067 × 1422 mm | North America (large) |
+
+Orientation: Portrait (vertical) is most common. Landscape works better for timelines or wide figures.
+
+### Typography Rules for Posters
+
+| Element | Size Range | Purpose |
+|---------|-----------|---------|
+| Title | 72–120 pt | Readable from 15+ feet |
+| Section headers | 48–72 pt | Readable from 8–10 feet |
+| Body text | 24–36 pt | Readable from 4–6 feet |
+| Captions | 20–28 pt | Readable from 3 feet |
+
+- Use **sans-serif** fonts (Helvetica, Calibri, Arial)
+- Limit to **2–3 font families** maximum
+- Avoid italics; use bold for emphasis
+
+### Layout Strategy by Content
+
+| Poster Content | Columns | Strategy |
+|---------------|---------|----------|
+| Few key results, large figures | 2 | Wide figure panels, brief text |
+| Balanced text and figures | 3 | Standard academic layout |
+| Data-heavy with many small figures | 4 | Compact grid |
+| Narrative flow / timeline | 2 landscape | Left-to-right story |
+
+### Content vs Visual Balance
+
+| Poster Type | Text % | Visual % | Word Count |
+|-------------|--------|----------|------------|
+| Experimental research | 40% | 60% | 400–600 |
+| Computational/modeling | 50% | 50% | 500–700 |
+| Review/survey | 55% | 45% | 600–800 |
+| Method paper | 35% | 65% | 300–500 |
+
+### Compilation and Quality Control
+
+```bash
+# Basic compilation
+pdflatex poster.tex
+
+# With bibliography
+pdflatex poster.tex && bibtex poster && pdflatex poster.tex && pdflatex poster.tex
+
+# Better font support
+lualatex poster.tex
+```
+
+**Quality control commands:**
+```bash
+# Verify page dimensions (A0 should show ~2384 × 3370 points)
+pdfinfo poster.pdf | grep "Page size"
+
+# Check font embedding (all "yes" in "emb" column)
+pdffonts poster.pdf
+
+# Check image resolution (all ≥300 DPI)
+pdfimages -list poster.pdf
+
+# Compress for email (<10MB)
+gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 \
+   -dPDFSETTINGS=/printer -dNOPAUSE -dQUIET -dBATCH \
+   -sOutputFile=poster_compressed.pdf poster.pdf
+```
+
+### LaTeX Poster Best Practices
+
+1. **Every poster must include at least 2 figures.** Posters are primarily visual — text-heavy posters fail to communicate.
+2. **Verify poster dimensions match conference requirements exactly.** Use `pdfinfo poster.pdf | grep "Page size"` after compilation.
+3. **Follow the Z-pattern reading flow.** Place the most important content in the top-left quadrant.
+4. **Use white space intentionally.** White space is not wasted space — it improves readability.
+5. **Keep text scannable.** Use bullet points instead of paragraphs. Each section understandable in under 30 seconds.
+6. **Anti-pattern**: Cramming the full paper into poster format. A poster is not a shrunken paper. Extract 1–3 key messages.
+7. **Test readability at reduced scale.** Print at 25% scale on letter/A4. If the title isn't readable from 6 feet, revise.
+8. **Embed all fonts.** Run `pdffonts poster.pdf` — every font should show "yes" in the "emb" column.
+9. **Include QR codes** for supplementary materials (full paper DOI, GitHub, data). Minimum 2 × 2 cm for reliable scanning.
+
+## Poster Best Practices (General)
 
 1. **Clarity over complexity** — Simplify, remove unnecessary elements
 2. **Consistent styling** — Use templates and style files

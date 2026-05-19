@@ -1,3 +1,10 @@
+<!-- Reference Metadata
+Type: reference
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 技术参考文档
+-->
+
 # SKILL: Intuition Pumps for Scientific Problem Ideation
 
 ## Overview
@@ -26,7 +33,7 @@ Understanding which quadrant resonates with the user can help identify their nic
 
 ### Phase 1: Initial Discovery Questions (5-10 minutes)
 
-Before diving into intuition pumps, Claude should gather context by asking the user:
+Before diving into intuition pumps, the assistant should gather context by asking the user:
 
 1. **What is the user's general research area or field?** (e.g., immunology, synthetic biology, neuroscience, protein engineering)
 
@@ -53,7 +60,7 @@ Before diving into intuition pumps, Claude should gather context by asking the u
 
 ### Phase 2: Applying Intuition Pumps
 
-Based on the user's responses, Claude should guide them through relevant intuition pumps from this list:
+Based on the user's responses, the assistant should guide them through relevant intuition pumps from this list:
 
 #### Intuition Pump #1: Make It Systematic
 **Prompt:** Take any one-off perturbation or measurement and make it systematic.
@@ -144,7 +151,7 @@ After generating ideas, we must evaluate them critically. Here are the most comm
 **When It Works:** The user is enabling a field that truly needs this capability
 **When It Fails:** The tool is already widely applied; the contribution will be incremental
 
-**Self-Check:** Will this tool application open new biological questions, or just extend existing observations? Claude should help the user evaluate this honestly.
+**Self-Check:** Will this tool application open new biological questions, or just extend existing observations? the assistant should help the user evaluate this honestly.
 
 #### Trap #3: Jumping on the First Idea
 **Warning:** Treating ideas with reverence instead of skepticism. Confirmation bias sets in quickly.
@@ -171,7 +178,7 @@ After generating ideas, we must evaluate them critically. Here are the most comm
 
 ### Phase 4: Literature Integration
 
-To ensure the idea has appropriate scope and hasn't been thoroughly explored, Claude should ask:
+To ensure the idea has appropriate scope and hasn't been thoroughly explored, the assistant should ask:
 
 1. **What are 2-3 key questions or gaps the idea addresses?**
 
@@ -180,7 +187,7 @@ To ensure the idea has appropriate scope and hasn't been thoroughly explored, Cl
    - Identify related approaches?
    - Find empirical knowledge from adjacent domains that could inform the approach?
 
-Claude should use PubMed to:
+the assistant should use PubMed to:
 - Assess how general/specific the problem is
 - Identify relevant methodological advances
 - Find analogous systems or approaches in other fields
@@ -188,7 +195,7 @@ Claude should use PubMed to:
 
 ### Phase 5: Idea Refinement and Output
 
-After working through intuition pumps, avoiding traps, and reviewing literature, Claude should help the user:
+After working through intuition pumps, avoiding traps, and reviewing literature, the assistant should help the user:
 
 1. **Crystallize the Idea:**
    - Biological question
@@ -209,7 +216,7 @@ After working through intuition pumps, avoiding traps, and reviewing literature,
 
 ## Output Deliverable
 
-At the end of this skill, Claude should produce a **2-page Problem Ideation Document** containing:
+At the end of this skill, the assistant should produce a **2-page Problem Ideation Document** containing:
 
 ### Page 1: Core Idea
 - **Title:** Concise project name
@@ -257,7 +264,7 @@ At the end of this skill, Claude should produce a **2-page Problem Ideation Docu
 
 ## Getting Started
 
-When the user is ready, Claude should guide them through the Phase 1 questions to begin the systematic ideation process. The key message: spending extra time on problem choice is the highest-leverage activity in science. A well-chosen problem executed reasonably well will have more impact than a mediocre problem executed brilliantly.
+When the user is ready, the assistant should guide them through the Phase 1 questions to begin the systematic ideation process. The key message: spending extra time on problem choice is the highest-leverage activity in science. A well-chosen problem executed reasonably well will have more impact than a mediocre problem executed brilliantly.
 
 ---
 

@@ -1,3 +1,10 @@
+<!-- Reference Metadata
+Type: funding-policy
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 动态内容，建议定期核对资助机构官方最新指南
+-->
+
 # 各省/市自然科学基金申请指南
 
 ## 概述

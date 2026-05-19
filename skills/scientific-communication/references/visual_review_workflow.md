@@ -1,3 +1,10 @@
+<!-- Reference Metadata
+Type: reference
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 工具参考文档
+-->
+
 # Visual Review Workflow for Presentations
 
 ## Overview

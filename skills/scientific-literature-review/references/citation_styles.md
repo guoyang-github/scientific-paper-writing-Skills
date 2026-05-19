@@ -1,3 +1,10 @@
+<!-- Reference Metadata
+Type: reference
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 工具参考文档
+-->
+
 # Citation Styles Reference
 
 This document provides detailed guidelines for formatting citations in various academic styles commonly used in literature reviews.

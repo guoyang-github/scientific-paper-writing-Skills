@@ -29,9 +29,7 @@ This skill should be used when:
 
 ## Visual Enhancement with Scientific Schematics
 
-**⚠️ MANDATORY: Every research grant proposal MUST include at least 1-2 AI-generated figures using the scientific-illustration skill.**
-
-This is not optional. Grant proposals without visual elements are incomplete and less competitive. Before finalizing any document:
+**Recommended visual elements:** Grant proposals are significantly more competitive with clear visual elements. Before finalizing any document:
 1. Generate at minimum ONE schematic or diagram (e.g., project timeline, methodology flowchart, or conceptual framework)
 2. Prefer 2-3 figures for comprehensive proposals (research workflow, Gantt chart, preliminary data visualization)
 

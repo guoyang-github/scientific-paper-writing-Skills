@@ -32,9 +32,7 @@ This skill should be used when:
 
 ## Visual Enhancement with Scientific Illustration
 
-**Every research design report MUST include at least 1-2 AI-generated figures using the scientific-illustration skill.**
-
-Before finalizing any document:
+**Recommended visual elements:** Research design reports benefit from clear visual representations of workflows and frameworks. Before finalizing any document:
 1. Generate at minimum ONE schematic or diagram (e.g., hypothesis framework, experimental design flowchart)
 2. Prefer 2-3 figures for comprehensive reports (mechanistic pathway, prediction decision tree, study workflow)
 
@@ -413,3 +411,15 @@ Ensure all research designs and hypotheses meet these standards:
 - `assets/hypothesis_report_template.tex` - LaTeX template for hypothesis reports
 - `assets/hypothesis_generation.sty` - LaTeX style package for colored boxes and formatting
 - `assets/FORMATTING_GUIDE.md` - Quick reference for formatting patterns
+
+---
+
+## Integration with Other Skills
+
+This skill connects to the broader research workflow:
+
+- **scientific-ideation** — The hypotheses and research questions generated during ideation are the inputs that this skill designs experiments to test
+- **scientific-literature-review** — A thorough literature review informs study design, ensures novelty, and helps identify appropriate methodologies and controls
+- **scientific-manuscript** — The structure of your experimental design dictates the Methods and Results sections of the final paper
+- **scientific-peer-review** — Applying peer-review criteria during the design phase helps preempt reviewer concerns about methodology, bias, and statistical rigor
+- **scientific-grant-writing** — Study design directly determines budget, timeline, and personnel needs in funding proposals

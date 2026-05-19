@@ -1,150 +1,146 @@
-# Scientific Schematics
+<!-- Reference Metadata
+Type: reference
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 工具参考文档
+-->
 
-**Generate any scientific diagram by describing it in natural language.**
+# Scientific Illustration
 
-The scientific-illustration skill creates publication-quality diagrams using an auto-detected backend — no coding, no templates, no manual drawing required.
+**Create publication-quality scientific diagrams through multiple complementary paths.**
 
-## Quick Start
+This skill provides a complete quality framework for scientific diagrams — not just a single generation tool. Choose the path that fits your environment: AI generation, code-based rendering, or manual design tools.
 
-### Generate Any Diagram
+## Four Paths at a Glance
+
+| Path | Setup | Output | Best For |
+|------|-------|--------|----------|
+| **Code-Based** | `pip install matplotlib networkx` | PDF/SVG (vector) | Reproducible, precise, version-controlled |
+| **LLM Native** | None (Claude Code) | PNG | Quick drafts, conceptual diagrams |
+| **AI API** | API key + config | PNG | Same as LLM Native, via external service |
+| **Manual** | BioRender, Inkscape, etc. | PDF/SVG | Biological schematics, molecular structures |
+
+## Quick Start by Path
+
+### Path 1: Code-Based (Recommended for Publications)
+
+Zero configuration. Pure Python. Vector output. Fully reproducible.
 
 ```bash
-# Set your OpenRouter API key (for API backend)
-export OPENROUTER_API_KEY='your_api_key_here'
-
-# Generate any scientific diagram (auto-detects best backend)
-python scripts/generate_schematic.py "CONSORT participant flow diagram" -o figures/consort.png
-
-# Neural network architecture
-python scripts/generate_schematic.py "Transformer encoder-decoder architecture" -o figures/transformer.png
-
-# Biological pathway
-python scripts/generate_schematic.py "MAPK signaling pathway" -o figures/pathway.png
+pip install matplotlib networkx numpy
 ```
 
-### What You Get
+```python
+# Block diagram with Matplotlib
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+# See SKILL.md Part 3.1 for complete examples
 
-- **Backend auto-detection**: API, Graphviz, or Spec fallback
-- **Up to two generation attempts** with retry logic (API mode)
-- **Publication-ready images** following scientific standards
+# Complex flowchart with NetworkX
+import networkx as nx
+# See SKILL.md Part 3.2 for CONSORT example
+```
 
-## Features
+**Why choose this path:**
+- Exact reproducibility (same code = same figure, years later)
+- Version control friendly (text-based Python code)
+- Vector output (PDF/SVG) with no rasterization
+- No API costs, no rate limits, no external dependencies
+- Handles branching structures correctly (unlike Graphviz)
 
-### Multi-Backend Support
+### Path 2: LLM Native (Fastest)
 
-The script automatically selects the best available backend:
+No setup. No scripts. Claude generates the image directly.
 
-1. **API Backend** (if configured): Uses external image generation model
-2. **Graphviz Backend** (if installed): Generates structured diagrams via DOT
-3. **Spec Fallback** (always available): Generates optimized prompt JSON
+```
+Create a publication-quality scientific diagram:
+- Clean white background, high contrast
+- Sans-serif fonts, minimum 10pt
+- Colorblind-friendly colors (Okabe-Ito)
+- Logical left-to-right flow
+- No overlapping elements
 
-### Automatic Quality Standards
+USER REQUEST: {your diagram description}
+Document type: journal (threshold: 8.5/10)
+```
 
-All diagrams automatically follow:
+**Why choose this path:**
+- Fastest turnaround (single prompt)
+- No software installation
+- Good for artistic/conceptual content
+- Ideal for early drafts and exploration
+
+### Path 3: AI API
+
+Requires API key configuration. See `scripts/config/ai_models.json`.
+
+```bash
+export OPENROUTER_API_KEY='your_key_here'
+python scripts/generate_schematic.py "diagram description" -o output.png --doc-type journal
+```
+
+**Why choose this path:**
+- Same capabilities as LLM Native but via external API
+- Useful when LLM Native is not available
+
+### Path 4: Manual Design Tools
+
+For biological schematics, molecular structures, and precise iconography.
+
+| Tool | Best For | Cost |
+|------|---------|------|
+| BioRender | Biological pathways, cell diagrams | ~$99/mo academic |
+| Inkscape | Vector editing, custom schematics | Free |
+| Affinity Designer | Professional vector + raster | ~$55 one-time |
+| ChimeraX / PyMOL | Molecular structures, binding pockets | Free (academic) |
+
+**Why choose this path:**
+- Full creative control
+- Precise biological iconography
+- Standard tool in life sciences
+
+## Which Path for Which Diagram?
+
+| Diagram Type | Recommended Path | Runner-up |
+|-------------|-----------------|-----------|
+| CONSORT/PRISMA flowchart | **Code-Based (NetworkX)** | LLM Native |
+| Neural network architecture | **Code-Based (Matplotlib/TikZ)** | LLM Native |
+| Biological signaling pathway | **Manual (BioRender)** | Code-Based (NetworkX) |
+| System block diagram | **Code-Based (Matplotlib)** | LLM Native |
+| Circuit diagram | **Code-Based (Schemdraw)** | Manual (Inkscape) |
+| Protein structure | **Manual (ChimeraX)** | — |
+| Graphical abstract | **LLM Native** | Manual (BioRender) |
+| Conceptual framework | **LLM Native** | AI API |
+
+## Important Notes
+
+### Graphviz Limitations
+
+The `generate_schematic.py` script includes a Graphviz backend for simple structured diagrams. **Important**: Graphviz only supports linear chain connections (A → B → C). It cannot handle branching (e.g., CONSORT diagrams with "screened → excluded / randomized" splits). For branching diagrams, use **NetworkX** (Code-Based path).
+
+### Spec Fallback
+
+When no backend is available, the script generates a `*_spec.json` file containing an optimized prompt. This is a reference document, not an image. Use the LLM Native path or Code-Based path to actually generate the diagram.
+
+## Quality Standards
+
+All paths converge on the same quality standards:
+
 - Clean white/light background
 - High contrast for readability
 - Clear labels (minimum 10pt font)
-- Professional typography
-- Colorblind-friendly colors
+- Professional typography (sans-serif)
+- Colorblind-friendly colors (Okabe-Ito palette)
 - Proper spacing between elements
+- Vector output preferred (PDF/SVG)
 
-## Supported Diagram Types
+See SKILL.md for the complete quality checklist.
 
-- **Flowcharts**: CONSORT, PRISMA, study workflows
-- **Architectures**: Neural networks, Transformers, CNNs, RNNs
-- **Pathways**: Biological signaling, metabolic cascades
-- **Networks**: Interaction graphs, topologies
-- **Block Diagrams**: System architectures, data flows
-- **Trees**: Decision trees, phylogenetic trees, taxonomies
+## Files in This Skill
 
-## Configuration
-
-### API Backend
-
-Edit `scripts/config/ai_models.json` to configure your provider:
-
-```json
-{
-  "provider": "openrouter",
-  "base_url": "https://openrouter.ai/api/v1",
-  "image_generation_model": "google/gemini-2.0-flash-exp:free",
-  "env_key_name": "OPENROUTER_API_KEY"
-}
-```
-
-Then set the key:
-```bash
-export OPENROUTER_API_KEY='your_key_here'
-```
-
-### Graphviz Backend (No API Key)
-
-```bash
-pip install graphviz
-# Also install system binary: apt install graphviz / brew install graphviz
-```
-
-## Advanced Usage
-
-### Force Specific Backend
-
-```bash
-# Force API
-python scripts/generate_schematic.py "diagram" -o out.png --mode api
-
-# Force Graphviz
-python scripts/generate_schematic.py "diagram" -o out.png --mode graphviz
-
-# Force Spec (generates JSON)
-python scripts/generate_schematic.py "diagram" -o out.png --mode spec
-```
-
-### Document Type Quality Thresholds
-
-```bash
-python scripts/generate_schematic.py "diagram" -o out.png --doc-type journal      # 8.5/10
-python scripts/generate_schematic.py "diagram" -o out.png --doc-type conference   # 8.0/10
-python scripts/generate_schematic.py "diagram" -o out.png --doc-type poster       # 7.0/10
-python scripts/generate_schematic.py "diagram" -o out.png --doc-type presentation # 6.5/10
-```
-
-### Retry Logic
-
-```bash
-# Up to 2 attempts (API mode only)
-python scripts/generate_schematic.py "complex diagram" -o out.png --iterations 2
-```
-
-## Python API
-
-```python
-from backends.api import APIBackend
-from pathlib import Path
-
-backend = APIBackend(Path("scripts"))
-results = backend.generate(
-    prompt="Transformer architecture diagram",
-    output_path=Path("figures/transformer.png"),
-    doc_type="journal",
-    iterations=2,
-    verbose=True
-)
-
-print(f"Success: {results['success']}")
-print(f"Image: {results.get('final_image')}")
-```
-
-## Troubleshooting
-
-**No image backend available**: Install graphviz or configure an API key. See Configuration above.
-
-**Graphviz fails to render**: Ensure system graphviz binary is installed (`dot --version`).
-
-**API errors**: Verify API key is set and model name is correct in config.
-
-## Requirements
-
-- Python 3.8+
-- For API mode: `requests`, API key
-- For Graphviz mode: `graphviz` Python package + system binary
-- For Spec mode: No dependencies
+- `SKILL.md` — Complete skill documentation with all four paths
+- `references/QUICK_REFERENCE.md` — One-page cheat sheet
+- `references/diagram_types.md` — Diagram type catalog with path recommendations
+- `references/best_practices.md` — Detailed publication standards
+- `scripts/generate_schematic.py` — AI API / Graphviz / Spec entry point
+- `scripts/example_usage.sh` — Runnable examples for Code-Based and AI API paths

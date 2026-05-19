@@ -69,20 +69,64 @@ Begin by deeply understanding what the scientist is working on. This phase estab
 
 Help the scientist generate a wide range of ideas without judgment. The goal is quantity and diversity, not immediate feasibility.
 
-**Techniques to employ:**
+**Select a structured method based on the creative challenge:**
+
+```
+What is the brainstorming challenge?
+├── Stuck / no new ideas coming
+│   ├── Need a completely fresh perspective → Provocation Technique
+│   └── Need external stimulus → Random Input
+├── Improving an existing method or system
+│   ├── Incremental improvements → SCAMPER
+│   └── Hit a technical contradiction → TRIZ
+├── Exploring a design space systematically
+│   ├── Known dimensions, many options → Morphological Analysis
+│   └── Unknown dimensions, need inspiration → Biomimicry
+├── Need multiple perspectives on a decision
+│   └── → Six Thinking Hats
+├── Questioning fundamental assumptions
+│   └── → Reverse Assumptions
+└── Planning long-term research direction
+    └── → Future Backwards
+```
+
+| Method | When to Use | Cognitive Category | Scientific Example |
+|--------|-------------|-------------------|-------------------|
+| **SCAMPER** | Improving or extending an existing method | Divergent | Substitute fluorescence for radioactive labeling; combine two biomarker panels into multiplex |
+| **Six Thinking Hats** | Need multiple perspectives on a research question | Convergent | Evaluate a clinical trial: White examines data, Black identifies risks, Green suggests novel endpoints |
+| **Morphological Analysis** | Exploring all combinations within a design space | Connecting | Drug delivery: carrier × targeting × release mechanism = systematic design space |
+| **TRIZ** | Resolving technical contradictions | Convergent | Increasing drug potency increases toxicity → apply separation principle for tissue-specific targeting |
+| **Biomimicry** | Seeking nature-inspired solutions | Connecting | "How does nature filter particles?" → kidney nephron principles for microfluidic filters |
+| **Provocation (Po)** | Breaking out of fixed thinking patterns | Divergent | "Po: cells never divide" → extract principles leading to intrinsically disordered protein research |
+| **Random Input** | Need fresh connections when stuck | Divergent | Random word "bridge" + enzyme kinetics → bridging molecules connecting substrate to active site |
+| **Reverse Assumptions** | Questioning fundamental assumptions | Connecting | Reverse "higher purity improves results" → study beneficial contaminants |
+| **Future Backwards** | Envisioning long-term research directions | Divergent | "Cancer is cured in 2050" → work backwards to identify today's enabling research |
+
+**Method categories for session design:**
+- **Divergent methods** expand the idea space: SCAMPER, Provocation, Random Input, Future Backwards. Use when you need more options or feel stuck.
+- **Connecting methods** find relationships: Morphological Analysis, Biomimicry, Reverse Assumptions. Use when you have elements that might relate but haven't identified how.
+- **Convergent methods** evaluate and select: Six Thinking Hats, TRIZ. Use when you have many ideas and need to identify the most promising.
+
+A complete brainstorming session should use at least one method from each category, typically in order: divergent → connecting → convergent.
+
+**Recommended method combinations:**
+- **SCAMPER + Six Hats**: Generate modifications, then evaluate from six perspectives (protocol refinement)
+- **Morphological Analysis + TRIZ**: Map the design space, then resolve contradictions in promising combinations
+- **Biomimicry + Provocation**: Find natural solutions, then push beyond biological constraints
+- **Three-method sequence** (recommended): Start with divergent (SCAMPER/Provocation, 15 min), then connecting (Morphological Analysis/Biomimicry, 15 min), then convergent (Six Hats/TRIZ, 15 min)
+
+**Core techniques to employ (method-agnostic):**
 
 1. **Cross-Domain Analogies**
    - Draw parallels from other scientific fields
    - "How might concepts from [field X] apply to your problem?"
-   - Connect biological systems to social networks, physics to economics, etc.
 
 2. **Assumption Reversal**
    - Identify core assumptions and flip them
    - "What if the opposite were true?"
-   - "What if you had unlimited resources/time/data?"
 
 3. **Scale Shifting**
-   - Explore the problem at different scales (molecular, cellular, organismal, population, ecosystem)
+   - Explore the problem at different scales (molecular to ecosystem)
    - Consider temporal scales (milliseconds to millennia)
 
 4. **Constraint Removal/Addition**
@@ -101,7 +145,7 @@ Help the scientist generate a wide range of ideas without judgment. The goal is 
 - Rapid-fire idea generation with the scientist
 - Build on their suggestions with "Yes, and..."
 - Encourage wild ideas explicitly: "What's the most radical approach imaginable?"
-- Consult `references/brainstorming_methods.md` for additional structured techniques
+- Consult `references/brainstorming_methods.md` for detailed operator descriptions of each method
 
 ### Phase 3: Connection Making
 
@@ -151,28 +195,48 @@ Help crystallize insights and create concrete paths forward.
 - Reinforce the value of the ideas generated
 - Offer to continue the brainstorming in future sessions
 
+## Common Brainstorming Pitfalls
+
+1. **Evaluating too early**: Critiquing ideas during the divergent phase kills creative momentum. Participants self-censor to avoid criticism.
+   - *How to avoid*: Explicitly separate divergent (generation) and convergent (evaluation) phases. During divergent phases, the only permitted response is "Yes, and..."
+
+2. **Staying in the comfort zone**: Defaulting to familiar methods and idea spaces produces incremental rather than transformative ideas.
+   - *How to avoid*: Deliberately use at least one unfamiliar method per session. Include at least one cross-domain analogy in every session.
+
+3. **Skipping the context phase**: Jumping directly into idea generation without understanding the problem space wastes time rediscovering known solutions.
+   - *How to avoid*: Always begin with Phase 1 (Understand Context). Summarize current knowledge, key constraints, and what has already been tried.
+
+4. **Forcing a method when it is not working**: Persisting with a method that is not generating results because of sunk-cost fallacy.
+   - *How to avoid*: Set a 15-20 minute time limit per method. If ideas are not flowing, switch methods using the Decision Framework above.
+
+5. **Focusing on quantity without connection-making**: A list of 50 unrelated ideas is less useful than 15 ideas organized into 3 coherent research directions.
+   - *How to avoid*: After each divergent burst, spend time on connection-making (Phase 3). Use affinity mapping to group related ideas.
+
+6. **No follow-through after the session**: Generating exciting ideas but never converting them into concrete research actions.
+   - *How to avoid*: Always complete Phase 5 (Synthesis and Next Steps). Assign specific follow-up actions with deadlines. Revisit output within one week.
+
 ## Adaptive Brainstorming Techniques
 
 ### When the Scientist Is Stuck
 
-- Break the problem into smaller pieces
+- Switch from analytical methods (SCAMPER, Morphological Analysis) to provocative methods (Provocation, Random Input)
+- The block is usually caused by analytical thinking inhibiting creative thinking
+- A single absurd provocation often breaks the logjam
 - Change the framing entirely ("Instead of asking X, what if we asked Y?")
-- Tell a story or analogy that might spark new thinking
-- Suggest taking a "vacation" from the problem to explore tangential ideas
 
 ### When Ideas Are Too Safe
 
 - Explicitly encourage risk-taking: "What's an idea so bold it makes you nervous?"
-- Play devil's advocate to the conservative approach
-- Ask about failed or abandoned approaches and why they might actually work
-- Propose intentionally provocative "what ifs"
+- Use Reverse Assumptions to flip the most fundamental assumption
+- Ask "what would a Nobel Prize-winning solution look like?" to raise aspiration level
+- Apply TRIZ Ideal Final Result to envision the perfect outcome unconstrained by current limitations
 
 ### When Energy Lags
 
+- Switch to a more interactive method. Random Input creates fresh starting points.
+- Take a brief break and return with Biomimicry — exploring nature's solutions is inherently engaging
 - Inject enthusiasm about interesting ideas
-- Share genuine curiosity about a particular direction
 - Ask about something that excites them personally
-- Take a brief tangent into a related but different topic
 
 ---
 
@@ -421,3 +485,14 @@ Detailed skill documentation is available in the `references/` folder:
 **Fischbach, M.A., & Walsh, C.T. (2024).** "Problem choice and decision trees in science and engineering." *Cell*, 187, 1828-1833.
 
 Based on course BIOE 395 taught at Stanford University.
+
+---
+
+## Integration with Other Skills
+
+This skill connects to the broader research workflow:
+
+- **scientific-literature-review** — Use before and during ideation to validate that your chosen problem is grounded in current knowledge and identifies genuine gaps
+- **scientific-research-design** — The hypotheses and research questions generated here feed directly into experimental design and methodology planning
+- **scientific-grant-writing** — A well-chosen problem with clear impact assessment is the foundation of any competitive funding proposal
+- **scientific-manuscript** — The narrative and communication frameworks developed during ideation shape how the final paper is structured and positioned

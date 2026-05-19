@@ -1,3 +1,10 @@
+<!-- Reference Metadata
+Type: reference
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 工具参考文档
+-->
+
 # LaTeX Research Poster Generation Skill
 
 Create professional, publication-ready research posters for conferences and academic presentations using LaTeX.

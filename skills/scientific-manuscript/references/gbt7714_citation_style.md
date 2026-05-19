@@ -1,3 +1,10 @@
+<!-- Reference Metadata
+Type: reference
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 技术参考文档
+-->
+
 # GB/T 7714-2015 参考文献著录规则
 
 ## 概述

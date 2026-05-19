@@ -1,3 +1,10 @@
+<!-- Reference Metadata
+Type: guideline
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 相对稳定的最佳实践指南
+-->
+
 # Advanced Brainstorming Methodologies
 
 This reference document provides detailed descriptions of structured brainstorming frameworks that can be applied to scientific ideation. Consult these when standard techniques need supplementation or when the scientist requests a specific methodology.

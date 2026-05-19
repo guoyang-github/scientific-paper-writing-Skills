@@ -27,9 +27,7 @@ This skill should be used when:
 
 ## Visual Enhancement with Scientific Illustration
 
-**Every scientific paper MUST include at least 1-2 AI-generated figures using the scientific-illustration skill.**
-
-Before finalizing any document:
+**Recommended visual elements:** Scientific papers benefit from schematic diagrams to complement data figures. Before finalizing any document:
 1. Generate at minimum ONE schematic or diagram
 2. Prefer 2-3 figures for comprehensive papers (methods flowchart, results visualization, conceptual diagram)
 
@@ -159,10 +157,17 @@ Document all elements needed for reproducibility:
 - Biomarkers
 - Patient stratification
 
-**Paragraph 6**: Limitations
+**Paragraph 6**: Limitations and Evidence Quality Assessment
 - Sample size, cohort characteristics
 - Technical limitations
 - Generalizability
+- **Critical appraisal of evidence quality** (apply these standards):
+  - **Study design hierarchy**: Is the design appropriate for the claim? RCTs for intervention effectiveness, cohort studies for prognosis, case-control for rare outcomes. Flag mismatches.
+  - **Effect size vs. statistical significance**: Report effect sizes (OR, RR, Cohen's d, ARR, NNT) with 95% CI, not just p-values. A p < 0.05 with trivial effect size is clinically irrelevant.
+  - **Bias assessment**: Acknowledge potential selection bias, information bias (recall, observer), confounding, and reporting bias. State what was done to mitigate each.
+  - **Confounding**: List major unmeasured or residual confounders that could explain the observed association.
+  - **GRADE certainty**: Classify overall evidence certainty (High / Moderate / Low / Very Low). Downgrade for risk of bias, inconsistency, indirectness, imprecision, publication bias. Upgrade only for large effect (OR > 5), dose-response, or all plausible confounders would reduce the effect.
+  - **Statistical vs. clinical significance**: With large samples, even trivial effects become significant. Ask: "If this effect is real, would it matter to a patient or system?"
 
 **Paragraph 7**: Future directions and conclusion
 ```
@@ -392,6 +397,48 @@ python scripts/validate_citations.py references.bib \
 - Duplicate detection
 - Valid BibTeX syntax
 
+## Reference Manager Selection
+
+Choose a reference manager based on your workflow:
+
+| Feature | Zotero | Mendeley | EndNote | Paperpile |
+|---------|--------|----------|---------|-----------|
+| Cost | Free (open-source) | Free / paid | ~$275 | $36/year |
+| LaTeX | BibTeX auto-export | Manual export | BibTeX export | Overleaf sync |
+| Word | Native plugin | Native plugin | Deep integration | Google Docs only |
+| Best for | Academic / LaTeX users | Beginners | Institutional labs | Google Workspace |
+
+**Recommendation**: Zotero + Better BibTeX plugin for LaTeX/Overleaf workflows (auto-syncing `.bib`, no vendor lock-in). Paperpile for teams writing primarily in Google Docs.
+
+**Critical workflow rules:**
+1. Capture metadata from publisher pages (not PDFs) — PDF parsing frequently garbles author names and truncates lists
+2. Always verify DOI resolution after import — broken DOIs are a legitimate reason for post-publication corrections
+3. Store PDFs inside the reference manager (not external links) to prevent broken links on directory restructuring
+4. Set citation key template BEFORE importing (e.g., `[auth:lower][year][veryshorttitle]`) — changing mid-project orphans all `\cite{}` commands
+5. Organize by topic, not by manuscript — enables reuse across projects and prevents duplicate accumulation
+6. Run "Find Duplicates" before every submission — duplicate entries produce inconsistent formatting
+7. Export a static archive (`.bib`, `.ris`) at submission — ensures reproducibility even if your live library changes during 6–18 month review periods
+
+## Citation Style Families
+
+The target journal dictates the style — the author does not choose independently.
+
+| Style | In-text | Reference list | Abbreviate journals? | Typical discipline |
+|-------|---------|---------------|----------------------|--------------------|
+| **APA 7th** | (Author, Year) | Alphabetical | No | Psychology, social science |
+| **Vancouver** | Superscript [1] | Citation order | Yes (ISO 4) | Medicine (NEJM, Lancet, BMJ) |
+| **ACS** | Superscript or (1) | Citation order | Yes (CASSI) | Chemistry |
+| **Nature** | Superscript¹ | Citation order | Yes (NLM) | Nature family |
+| **IEEE** | Bracketed [1] | Citation order | Yes | Engineering, CS |
+| **GB/T 7714** | [1] or (Author, Year) | Citation order or alphabetical | No | Chinese journals |
+
+**Never abbreviate journal names manually** — reference managers handle this automatically via CSL files. Manual abbreviation is a major source of errors.
+
+**DOI format:**
+- Always use `https://doi.org/10.XXXX/suffix` — bare DOI is not a clickable URL
+- Do not use the old `http://dx.doi.org/` scheme
+- Preprint DOIs (bioRxiv, medRxiv) are distinct from journal article DOIs — always check for peer-reviewed versions
+
 ## Citation Styles
 
 **APA (7th Edition)**
@@ -575,3 +622,16 @@ For comprehensive field-specific guidance, see `references/writing_principles.md
 ## Templates and Checklists
 - `assets/bibtex_template.bib`: Example BibTeX entries
 - `assets/citation_checklist.md`: Quality assurance checklist
+
+---
+
+## Integration with Other Skills
+
+This skill connects to the broader research workflow:
+
+- **scientific-literature-review** — Provides the foundational literature base, citations, and gap analysis that shape the Introduction and Discussion
+- **scientific-research-design** — The experimental design determines the Methods structure and the logical flow of Results
+- **scientific-visualization** — Data figures and plots created here are embedded into the manuscript's Results section
+- **scientific-illustration** — Conceptual diagrams and schematics clarify methodology and frameworks in the Methods and Introduction
+- **scientific-peer-review** — Apply peer-review criteria to your own manuscript before submission; this skill's checklists are a self-review tool
+- **scientific-communication** — Manuscript content can be adapted into conference presentations, posters, and slide decks

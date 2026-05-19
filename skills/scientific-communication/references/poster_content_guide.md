@@ -1,3 +1,10 @@
+<!-- Reference Metadata
+Type: guideline
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 相对稳定的最佳实践指南
+-->
+
 # Research Poster Content Guide
 
 ## Overview
@@ -164,17 +171,17 @@ Example: "Urban Heat Islands: A Machine Learning Framework for Mitigation"
 **Format Examples**:
 ```latex
 % Simple format
-\author{\textbf{Jane Smith}\textsuperscript{1}, John Doe\textsuperscript{2}}
+\author{\textbf{Author One}\textsuperscript{1}, Author Two\textsuperscript{2}}
 \institute{
   \textsuperscript{1}University of Example, 
   \textsuperscript{2}Research Institute
 }
 
 % With contact
-\author{Jane Smith\textsuperscript{1,*}}
+\author{Author One\textsuperscript{1,*}}
 \institute{
   \textsuperscript{1}Department, University\\
-  \textsuperscript{*}jane.smith@university.edu
+  \textsuperscript{*}author@university.edu
 }
 ```
 
@@ -456,8 +463,8 @@ sequencing, and Z for helpful discussions.
 
 **Format**:
 ```
-Contact: Jane Smith, jane.smith@university.edu
-Lab: smithlab.university.edu | Twitter: @smithlab
+Contact: Author Name, author@university.edu
+Lab: lab.university.edu | Social: @labhandle
 ```
 
 **QR Code Alternative**:

@@ -1,3 +1,10 @@
+<!-- Reference Metadata
+Type: guideline
+Last Verified: 2026-05-19
+Version: 2026.05.19
+Note: 相对稳定的最佳实践指南
+-->
+
 # Scientific Reporting Standards and Guidelines
 
 This document catalogs major reporting standards and guidelines across scientific disciplines. When reviewing manuscripts, verify that authors have followed the appropriate guidelines for their study type and discipline.

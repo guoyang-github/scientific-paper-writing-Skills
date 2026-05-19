@@ -32,9 +32,7 @@ Use this skill when:
 
 ## Visual Enhancement with Scientific Illustration
 
-**Every literature review MUST include at least 1-2 AI-generated figures using the scientific-illustration skill.**
-
-Before finalizing any document:
+**Recommended visual elements:** Literature reviews benefit from clear visual summaries. Before finalizing any document:
 1. Generate at minimum ONE schematic or diagram (e.g., PRISMA flow diagram for systematic reviews)
 2. Prefer 2-3 figures for comprehensive reviews (search strategy flowchart, thematic synthesis diagram, conceptual framework)
 
@@ -91,6 +89,39 @@ Select databases appropriate for the domain:
 **General Scientific Literature:**
 - Search arXiv via direct API (preprints in physics, math, CS, q-bio)
 - Search Semantic Scholar via API (200M+ papers, cross-disciplinary)
+- **Search OpenAlex** (250M+ works, all disciplines, free no-auth REST API):
+  ```python
+  import requests, time
+  BASE = "https://api.openalex.org"
+  MAILTO = "your@email.com"  # polite pool for priority processing
+
+  def search_openalex(query, year_from, year_to, max_results=200):
+      """Paginate OpenAlex results and return DataFrame."""
+      all_results, cursor = [], "*"
+      filters = f"publication_year:{year_from}-{year_to}"
+      while len(all_results) < max_results:
+          r = requests.get(f"{BASE}/works",
+                           params={"search": query, "filter": filters,
+                                   "per_page": 200, "cursor": cursor,
+                                   "mailto": MAILTO,
+                                   "select": "id,doi,title,publication_year,cited_by_count,open_access"})
+          r.raise_for_status()
+          data = r.json()
+          all_results.extend(data["results"])
+          cursor = data["meta"].get("next_cursor")
+          if not cursor:
+              break
+          time.sleep(0.1)
+      return all_results[:max_results]
+
+  # Example: drug repurposing papers 2019-2024
+  papers = search_openalex("drug repurposing machine learning", 2019, 2024, 200)
+  print(f"Retrieved {len(papers)} papers")
+  ```
+  - OpenAlex provides citation counts, open-access URLs, author ORCIDs, and concept tags
+  - Use for cross-disciplinary topics (AI + biology, physics + medicine) where PubMed coverage is limited
+  - Retrieve citation networks: `referenced_works` and `cited_by_count` for bibliometric analysis
+  - Reconstruct abstracts from inverted index when available
 
 **Specialized Databases:**
 - Use `gget alphafold` for protein structures

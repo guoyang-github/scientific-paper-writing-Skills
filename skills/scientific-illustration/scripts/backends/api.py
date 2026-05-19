@@ -132,7 +132,7 @@ IMPORTANT - NO FIGURE NUMBERS:
         elif self.auth_type == "api_key":
             headers["api-key"] = self.api_key
 
-        headers.setdefault("HTTP-Referer", "https://github.com/scientific-writer")
+        headers.setdefault("HTTP-Referer", "https://localhost")
         headers.setdefault("X-Title", "Scientific Schematic Generator")
 
         payload = {"model": model, "messages": messages}
