@@ -1,0 +1,344 @@
+{
+  "schema_version": "1.1.0",
+  "description": "Default action templates for each stage. The orchestrator uses these to recommend concrete script commands to the calling Agent. Actions can be skipped if their expected output artifact already exists. Commands are kept in sync with the actual argparse interfaces of the underlying scripts.",
+  "templates": {
+    "ideation": {
+      "goal": "将研究直觉形式化为可检验问题，并通过多角色评审与逆向规划验证",
+      "actions": [
+        {
+          "id": "ideation_formalize",
+          "description": "生成 10 步研究问题形式化工作表",
+          "command": "python skills/scientific-ideation/scripts/idea_formalization.py \"{topic}\" --question \"{research_question}\" --target-journal \"{target_journal}\" -o research_question_worksheet.md",
+          "requires": ["topic"],
+          "produces": ["research_question_worksheet.md"]
+        },
+        {
+          "id": "ideation_panel",
+          "description": "运行五角色评审面板",
+          "command": "python skills/scientific-ideation/scripts/panel_review.py --topic \"{topic}\" --question \"{research_question}\" --field \"{field}\" --target-venue \"{target_journal}\" -o panel_review.md",
+          "requires": ["topic"],
+          "produces": ["panel_review.md"]
+        },
+        {
+          "id": "ideation_redteam",
+          "description": "对抗性红队挑战",
+          "command": "python skills/scientific-ideation/scripts/red_team.py --topic \"{topic}\" --question \"{research_question}\" --field \"{field}\" --target-venue \"{target_journal}\" -o red_team_report.md",
+          "requires": ["topic"],
+          "produces": ["red_team_report.md"]
+        },
+        {
+          "id": "ideation_reverse_plan",
+          "description": "从目标期刊/会议倒推时间节点",
+          "command": "python skills/scientific-ideation/scripts/reverse_planning.py \"{target_journal}\" --submission-date {deadline} --question \"{research_question}\" -o reverse_plan.md",
+          "requires": ["deadline"],
+          "produces": ["reverse_plan.md"]
+        }
+      ]
+    },
+    "literature": {
+      "goal": "将研究问题拆解为子问题，并行检索多数据库，生成证据表与来源锚定综述",
+      "actions": [
+        {
+          "id": "lit_decompose",
+          "description": "拆解研究问题为 3-5 个子查询",
+          "command": "python skills/scientific-literature-review/scripts/query_decomposer.py \"{research_question}\" -o sub_queries.json",
+          "requires": ["research_question"],
+          "produces": ["sub_queries.json"]
+        },
+        {
+          "id": "lit_search",
+          "description": "并行检索 OpenAlex/Semantic Scholar/PubMed/arXiv/bioRxiv",
+          "command": "python skills/scientific-literature-review/scripts/search_databases.py --live \"{research_question}\" --databases all --max-results 20 --deduplicate --summary -o search_results.json",
+          "requires": ["research_question"],
+          "produces": ["search_results.json"]
+        },
+        {
+          "id": "lit_evidence_table",
+          "description": "生成结构化证据表",
+          "command": "python skills/scientific-literature-review/scripts/evidence_table.py search_results.json --question \"{research_question}\" -o evidence_table.md",
+          "requires": [],
+          "produces": ["evidence_table.md"]
+        },
+        {
+          "id": "lit_synthesize",
+          "description": "生成来源锚定型综述",
+          "command": "python skills/scientific-literature-review/scripts/synthesize.py search_results.json --question \"{research_question}\" -o literature_review.md",
+          "requires": [],
+          "produces": ["literature_review.md"]
+        }
+      ]
+    },
+    "design": {
+      "goal": "生成竞争性假设、因果图、统计计划、预注册与数据管理计划",
+      "actions": [
+        {
+          "id": "design_hypotheses",
+          "description": "生成并评估竞争性假设",
+          "command": "python skills/scientific-research-design/scripts/competing_hypotheses.py --research-question \"{research_question}\" --title \"{topic}\" --target-journal \"{target_journal}\" --output hypothesis_framework.md",
+          "requires": ["research_question"],
+          "produces": ["hypothesis_framework.md"]
+        },
+        {
+          "id": "design_causal_dag",
+          "description": "绘制因果 DAG 与识别策略",
+          "command": "python skills/scientific-research-design/scripts/causal_dag.py --research-question \"{research_question}\" --exposure \"{exposure}\" --outcome \"{outcome}\" --design \"{study_type}\" --target-journal \"{target_journal}\" --output causal_dag.md",
+          "requires": ["research_question", "exposure", "outcome"],
+          "produces": ["causal_dag.md"]
+        },
+        {
+          "id": "design_statistical_plan",
+          "description": "生成统计计划与功效分析",
+          "command": "python skills/scientific-research-design/scripts/statistical_plan.py --research-question \"{research_question}\" --title \"{topic}\" --target-journal \"{target_journal}\" --design \"{study_type}\" --primary-outcome \"{primary_outcome}\" --planned-n {planned_n} --output statistical_plan.md",
+          "requires": ["research_question", "primary_outcome", "planned_n"],
+          "produces": ["statistical_plan.md"]
+        },
+        {
+          "id": "design_preregistration",
+          "description": "生成预注册草稿",
+          "command": "python skills/scientific-research-design/scripts/preregistration.py --research-question \"{research_question}\" --title \"{topic}\" --target-journal \"{target_journal}\" --design \"{study_type}\" --primary-outcome \"{primary_outcome}\" --planned-n {planned_n} --output preregistration.md",
+          "requires": ["research_question"],
+          "produces": ["preregistration.md"]
+        },
+        {
+          "id": "design_dmp",
+          "description": "生成数据管理计划",
+          "command": "python skills/scientific-research-design/scripts/dmp.py --research-question \"{research_question}\" --title \"{topic}\" --funder {funder_code} --output data_management_plan.md",
+          "requires": ["research_question", "funder"],
+          "produces": ["data_management_plan.md"]
+        }
+      ]
+    },
+    "analysis": {
+      "goal": "由外部数据分析/可视化技能集合完成计算与图件制作",
+      "external_actions": [
+        {
+          "id": "external_data_analysis",
+          "description": "调用外部数据分析技能集合执行统计分析与计算",
+          "external_skill": "scientific-data-analysis",
+          "expected_manifest": "analysis_manifest.json"
+        },
+        {
+          "id": "external_visualization",
+          "description": "调用外部数据可视化技能集合生成出版级图件",
+          "external_skill": "scientific-visualization",
+          "expected_manifest": "figure_manifest.json"
+        }
+      ]
+    },
+    "manuscript": {
+      "goal": "生成引用锚定的 IMRAD 手稿、自审修订、投稿包与回复信",
+      "actions": [
+        {
+          "id": "manuscript_write_introduction",
+          "description": "基于文献检索结果写 Introduction 段落",
+          "command": "python skills/scientific-manuscript/scripts/citation_grounded_writer.py \"Introduction: {research_question}\" --papers search_results.json --max-words 400 -o introduction.md",
+          "requires": [],
+          "produces": ["introduction.md"]
+        },
+        {
+          "id": "manuscript_write_methods",
+          "description": "基于研究设计文档写 Methods 骨架",
+          "command": "python skills/scientific-manuscript/scripts/citation_grounded_writer.py \"Methods for {topic}\" --papers search_results.json --max-words 400 -o methods.md",
+          "requires": [],
+          "produces": ["methods.md"]
+        },
+        {
+          "id": "manuscript_write_results",
+          "description": "基于分析清单写 Results 段落",
+          "command": "python skills/scientific-manuscript/scripts/citation_grounded_writer.py \"Results: {primary_outcome} by {exposure}\" --papers search_results.json --max-words 400 -o results.md",
+          "requires": [],
+          "produces": ["results.md"]
+        },
+        {
+          "id": "manuscript_write_discussion",
+          "description": "基于文献综述写 Discussion 段落",
+          "command": "python skills/scientific-manuscript/scripts/citation_grounded_writer.py \"Discussion: interpretation of {research_question}\" --papers search_results.json --max-words 500 -o discussion.md",
+          "requires": [],
+          "produces": ["discussion.md"]
+        },
+        {
+          "id": "manuscript_assemble",
+          "description": "合并各章节为完整 manuscript.md（由 Agent 或脚本完成）",
+          "command": "cat introduction.md methods.md results.md discussion.md > manuscript.md",
+          "requires": [],
+          "produces": ["manuscript.md"]
+        },
+        {
+          "id": "manuscript_self_review",
+          "description": "运行多智能体自审",
+          "command": "python skills/scientific-manuscript/scripts/reviewer_agent.py manuscript.md --venue \"{target_journal}\" -o self_review.md --report self_review.json",
+          "requires": [],
+          "produces": ["self_review.md", "self_review.json"]
+        },
+        {
+          "id": "manuscript_revise",
+          "description": "根据自审结果修订",
+          "command": "python skills/scientific-manuscript/scripts/reviser_agent.py manuscript.md --review self_review.json -o manuscript_revised.md",
+          "requires": [],
+          "produces": ["manuscript_revised.md"]
+        },
+        {
+          "id": "manuscript_compliance",
+          "description": "投稿前合规检查",
+          "command": "python skills/scientific-manuscript/scripts/journal_compliance.py manuscript.md --journal nature -o submission_checklist.md",
+          "requires": [],
+          "produces": ["submission_checklist.md"]
+        },
+        {
+          "id": "manuscript_submission_package",
+          "description": "生成 cover letter、highlights、graphical abstract text",
+          "command": "python skills/scientific-manuscript/scripts/cover_letter.py --manuscript manuscript.md --target-journal \"{target_journal}\" --corresponding-author \"TBD\" --contribution-statement \"TBD\" -o cover_letter.md && python skills/scientific-manuscript/scripts/highlights.py --manuscript manuscript.md -o highlights.md && python skills/scientific-manuscript/scripts/graphical_abstract_text.py --manuscript manuscript.md -o graphical_abstract_text.md",
+          "requires": ["target_journal"],
+          "produces": ["cover_letter.md", "highlights.md", "graphical_abstract_text.md"]
+        }
+      ]
+    },
+    "review": {
+      "goal": "对手稿进行结构化同行评审，生成评审报告与修改清单",
+      "actions": [
+        {
+          "id": "review_pdf_parse",
+          "description": "解析手稿 PDF/Markdown 并分段",
+          "command": "python skills/scientific-peer-review/scripts/pdf_review.py manuscript.md -o manuscript_sections.json",
+          "requires": [],
+          "produces": ["manuscript_sections.json"]
+        },
+        {
+          "id": "review_structured",
+          "description": "按期刊评审维度打分并生成 Major/Minor comments",
+          "command": "python skills/scientific-peer-review/scripts/structured_review.py manuscript.md --venue \"{target_journal}\" --venue-type journal -o structured_review.json",
+          "requires": ["target_journal"],
+          "produces": ["structured_review.json"]
+        },
+        {
+          "id": "review_report",
+          "description": "汇总为 review_report.md",
+          "command": "python skills/scientific-peer-review/scripts/review_report.py structured_review.json --title \"{topic}\" --research-question \"{research_question}\" -o review_report.md",
+          "requires": [],
+          "produces": ["review_report.md"]
+        },
+        {
+          "id": "review_checklist",
+          "description": "生成 revision_checklist.md",
+          "command": "python skills/scientific-peer-review/scripts/revision_checklist.py structured_review.json --title \"{topic}\" --research-question \"{research_question}\" -o revision_checklist.md",
+          "requires": [],
+          "produces": ["revision_checklist.md"]
+        },
+        {
+          "id": "review_response_letter",
+          "description": "基于评审意见生成回复信草稿",
+          "command": "python skills/scientific-manuscript/scripts/response_letter.py review_report.md --manuscript manuscript.md -o response_letter.md",
+          "requires": [],
+          "produces": ["response_letter.md"]
+        }
+      ]
+    },
+    "grant": {
+      "goal": "解析征集公告、按机构评审标准生成基金叙事与 Specific Aims",
+      "actions": [
+        {
+          "id": "grant_parse_solicitation",
+          "description": "解析征集公告",
+          "command": "python skills/scientific-grant-writing/scripts/solicitation_parser.py solicitation.txt -o solicitation_summary.md",
+          "requires": [],
+          "produces": ["solicitation_summary.md"]
+        },
+        {
+          "id": "grant_specific_aims",
+          "description": "生成 Specific Aims / 研究目标",
+          "command": "python skills/scientific-grant-writing/scripts/specific_aims.py --topic \"{topic}\" --agency nsfc --question \"{research_question}\" -o specific_aims.md",
+          "requires": ["topic", "research_question"],
+          "produces": ["specific_aims.md"]
+        },
+        {
+          "id": "grant_criteria_writer",
+          "description": "按评审标准生成 Significance/Innovation/Approach 等段落",
+          "command": "python skills/scientific-grant-writing/scripts/criteria_driven_writer.py --summary manuscript.md --agency nsfc --topic \"{topic}\" -o criteria_sections.md",
+          "requires": ["topic"],
+          "produces": ["criteria_sections.md"]
+        },
+        {
+          "id": "grant_budget",
+          "description": "生成预算表与说明",
+          "command": "python skills/scientific-grant-writing/scripts/budget_calculator.py --years 4 --config budget_config.json --json budget.json > budget_justification.md",
+          "requires": [],
+          "produces": ["budget_justification.md", "budget.json"]
+        },
+        {
+          "id": "grant_compliance",
+          "description": "基金合规检查",
+          "command": "python skills/scientific-grant-writing/scripts/compliance_checker.py --agency nsfc . --verbose > compliance_report.md 2>&1",
+          "requires": ["funding_agency"],
+          "produces": ["compliance_report.md"]
+        }
+      ]
+    },
+    "communication": {
+      "goal": "从手稿提取叙事并生成演讲、海报、视频摘要等传播材料",
+      "actions": [
+        {
+          "id": "comm_narrative",
+          "description": "提取演讲故事线",
+          "command": "python skills/scientific-communication/scripts/narrative_extractor.py manuscript.md -o presentation_plan.md",
+          "requires": [],
+          "produces": ["presentation_plan.md"]
+        },
+        {
+          "id": "comm_audience_adapter",
+          "description": "按受众调整语言深度",
+          "command": "python skills/scientific-communication/scripts/audience_adapter.py presentation_plan.md general -o presentation_plan_adapted.md",
+          "requires": [],
+          "produces": ["presentation_plan_adapted.md"]
+        },
+        {
+          "id": "comm_speaker_notes",
+          "description": "为每页幻灯片生成口述备注",
+          "command": "python skills/scientific-communication/scripts/speaker_notes.py presentation_plan.md -o speaker_notes.md",
+          "requires": [],
+          "produces": ["speaker_notes.md"]
+        },
+        {
+          "id": "comm_video_script",
+          "description": "生成 2 分钟视频摘要脚本",
+          "command": "python skills/scientific-communication/scripts/video_abstract_script.py manuscript.md -o video_abstract_script.md",
+          "requires": [],
+          "produces": ["video_abstract_script.md"]
+        }
+      ],
+      "external_actions": [
+        {
+          "id": "external_illustration",
+          "description": "如需原创示意图，调用外部科学插图技能集合",
+          "external_skill": "scientific-illustration",
+          "expected_manifest": "schematic_manifest.json"
+        }
+      ]
+    },
+    "ethics": {
+      "goal": "完成 AI 披露、报告规范选择、引用真实性校验",
+      "actions": [
+        {
+          "id": "ethics_guideline_selector",
+          "description": "选择合适报告规范",
+          "command": "python skills/scientific-publishing-ethics/scripts/reporting_guideline_selector.py --study-type \"{study_type}\" -o reporting_guideline_checklist.md",
+          "requires": ["study_type"],
+          "produces": ["reporting_guideline_checklist.md"]
+        },
+        {
+          "id": "ethics_ai_disclosure",
+          "description": "生成 AI 使用声明",
+          "command": "python skills/scientific-publishing-ethics/scripts/ai_disclosure.py --venue \"{target_journal}\" --tools Claude --usages \"literature synthesis and manuscript drafting\" -o ai_disclosure_statement.md",
+          "requires": ["target_journal"],
+          "produces": ["ai_disclosure_statement.md"]
+        },
+        {
+          "id": "ethics_citation_check",
+          "description": "校验引用真实性",
+          "command": "python skills/scientific-publishing-ethics/scripts/citation_fabrication_check.py manuscript.md -o citation_integrity_report.md",
+          "requires": [],
+          "produces": ["citation_integrity_report.md"]
+        }
+      ]
+    }
+  }
+}

@@ -130,6 +130,8 @@ def init_state(
     target_journal: str = "",
     deadline: str = "",
     research_field: str = "",
+    research_question: str = "",
+    study_type: str = "",
 ) -> dict:
     """Initialize a new project state."""
     existing = find_state_file(base_dir)
@@ -168,6 +170,8 @@ def init_state(
             "funding_agency": "",
             "deadline": deadline,
             "research_field": research_field,
+            "research_question": research_question,
+            "study_type": study_type,
             "keywords": [],
             "notes": "",
         },
@@ -311,6 +315,12 @@ def update_metadata(
         "funding_agency",
         "deadline",
         "research_field",
+        "research_question",
+        "study_type",
+        "exposure",
+        "outcome",
+        "primary_outcome",
+        "planned_n",
         "notes",
     ]
 
@@ -424,6 +434,12 @@ def main():
     )
     init_parser.add_argument("--field", type=str, default="", help="Research field")
     init_parser.add_argument(
+        "--research-question", type=str, default="", help="Core research question"
+    )
+    init_parser.add_argument(
+        "--study-type", type=str, default="", help="Study type (e.g., randomized controlled trial, cohort)"
+    )
+    init_parser.add_argument(
         "--force", action="store_true", help="Overwrite existing state"
     )
 
@@ -500,6 +516,8 @@ def main():
                 target_journal=args.target_journal,
                 deadline=args.deadline,
                 research_field=args.field,
+                research_question=getattr(args, "research_question", ""),
+                study_type=getattr(args, "study_type", ""),
             )
             state_file = find_state_file(base_dir)
             print(f"Initialized project state: {state['project_id']}")

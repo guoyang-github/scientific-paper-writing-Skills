@@ -59,6 +59,27 @@ class ComplianceChecker:
             "margins_inches": 1.0,
             "line_spacing": "single",
         },
+        "nsfc": {
+            "page_limits": {
+                "scientific_problems": 3,
+                "research_content": 4,
+                "research_foundation": 2,
+                "budget_justification": 1,
+            },
+            "font_size": 12,
+            "margins_inches": 1.0,
+            "line_spacing": "1.5",
+        },
+        "nkrd": {
+            "page_limits": {
+                "project_summary": 3,
+                "research_plan": 20,
+                "budget_justification": 2,
+            },
+            "font_size": 12,
+            "margins_inches": 1.0,
+            "line_spacing": "1.5",
+        },
     }
 
     REQUIRED_SECTIONS = {
@@ -91,6 +112,24 @@ class ComplianceChecker:
             "Deliverables",
             "Team Qualifications",
             "Cost Proposal",
+        ],
+        "nsfc": [
+            "科学问题",
+            "立项依据",
+            "研究内容",
+            "研究目标",
+            "研究方案",
+            "可行性分析",
+            "预期成果",
+            "工作基础",
+            "经费预算",
+        ],
+        "nkrd": [
+            "Project Summary",
+            "Research Plan",
+            "Budget Justification",
+            "Team Qualifications",
+            "Ethics Statement",
         ],
     }
 
@@ -226,7 +265,7 @@ def main():
     parser.add_argument(
         "--agency",
         required=True,
-        choices=["nih", "nsf", "doe", "darpa"],
+        choices=["nih", "nsf", "doe", "darpa", "nsfc", "nkrd"],
         help="Funding agency requirements to check against",
     )
     parser.add_argument(

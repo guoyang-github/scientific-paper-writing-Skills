@@ -287,7 +287,23 @@ Compare artifacts in the working directory against the stage definitions. The hi
 
 ### Step 3: Recommend Next Action
 
-Based on the workflow template and current position:
+Use `stage_action_planner.py` to produce a concrete, runnable script pipeline for the current stage:
+
+```bash
+python skills/scientific-orchestrator/scripts/stage_action_planner.py --dir . --output stage_plan.md
+```
+
+This outputs commands such as:
+
+```bash
+python skills/scientific-literature-review/scripts/query_decomposer.py --question "..." --output sub_queries.json
+python skills/scientific-literature-review/scripts/search_databases.py --query "..." --output search_results.json
+python skills/scientific-literature-review/scripts/synthesize.py --input search_results.json --output literature_review.md
+```
+
+The planner automatically skips actions whose output artifacts already exist and flags missing external manifests.
+
+Then, based on the workflow template and current position:
 1. State what stage the project is in
 2. Identify the next skill to invoke
 3. Explain what that skill will produce
@@ -329,6 +345,7 @@ After each skill completes, ask the user:
 | `scripts/detect_state.py` | Scan directory and infer project stage | `python detect_state.py` |
 | `scripts/state_manager.py` | Read, write, update project state | `python state_manager.py --init --workflow paper_pipeline` |
 | `scripts/workflow_runner.py` | Validate workflow progress, suggest external handoffs, report recovery options | `python workflow_runner.py --workflow paper_pipeline` |
+| `scripts/stage_action_planner.py` | Generate a concrete script pipeline for the current stage | `python stage_action_planner.py --dir . --output stage_plan.md` |
 
 ## Skill Handoff Patterns
 
