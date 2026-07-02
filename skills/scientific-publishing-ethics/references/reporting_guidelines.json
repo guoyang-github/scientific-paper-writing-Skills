@@ -1,0 +1,107 @@
+{
+  "version": "1.0",
+  "description": "Reporting guideline recommendations by study type. URLs point to the official EQUATOR Network checklist pages where available.",
+  "guidelines": {
+    "CONSORT": {
+      "full_name": "Consolidated Standards of Reporting Trials",
+      "url": "http://www.consort-statement.org/",
+      "checklist_url": "http://www.consort-statement.org/media/default/downloads/consort-2010-checklist.doc",
+      "study_types": ["randomized controlled trial", "rct", "clinical trial"],
+      "extensions": [
+        {"name": "CONSORT for Abstracts", "url": "http://www.consort-statement.org/extensions"},
+        {"name": "CONSORT-PRO", "url": "http://www.consort-statement.org/extensions"},
+        {"name": "CONSORT-Cluster", "url": "http://www.consort-statement.org/extensions"}
+      ]
+    },
+    "STROBE": {
+      "full_name": "Strengthening the Reporting of Observational Studies in Epidemiology",
+      "url": "https://www.strobe-statement.org/",
+      "checklist_url": "https://www.strobe-statement.org/checklists/",
+      "study_types": ["observational study", "cohort", "case-control", "cross-sectional"]
+    },
+    "PRISMA": {
+      "full_name": "Preferred Reporting Items for Systematic Reviews and Meta-Analyses",
+      "url": "http://prisma-statement.org/",
+      "checklist_url": "http://prisma-statement.org/documents/PRISMA_2020_checklist.pdf",
+      "study_types": ["systematic review", "meta-analysis", "scoping review", "umbrella review"],
+      "extensions": [
+        {"name": "PRISMA 2020", "url": "http://prisma-statement.org/"},
+        {"name": "PRISMA-ScR", "url": "http://prisma-statement.org/Extensions/ScopingReviews"}
+      ]
+    },
+    "STARD": {
+      "full_name": "Standards for Reporting Diagnostic Accuracy Studies",
+      "url": "https://www.stard-statement.org/",
+      "checklist_url": "https://www.stard-statement.org/checklists/",
+      "study_types": ["diagnostic accuracy study", "diagnostic test", "biomarker validation"]
+    },
+    "CARE": {
+      "full_name": "CAse REport Guidelines",
+      "url": "https://www.care-statement.org/",
+      "checklist_url": "https://www.care-statement.org/checklist",
+      "study_types": ["case report", "case series"]
+    },
+    "ARRIVE": {
+      "full_name": "Animal Research: Reporting of In Vivo Experiments",
+      "url": "https://arriveguidelines.org/",
+      "checklist_url": "https://arriveguidelines.org/arrive-guidelines-2.0",
+      "study_types": ["animal study", "in vivo", "preclinical"]
+    },
+    "SRQR": {
+      "full_name": "Standards for Reporting Qualitative Research",
+      "url": "https://www.equator-network.org/reporting-guidelines/srqr/",
+      "checklist_url": "https://www.equator-network.org/reporting-guidelines/srqr/",
+      "study_types": ["qualitative study", "interview", "focus group", "thematic analysis"]
+    },
+    "COREQ": {
+      "full_name": "Consolidated Criteria for Reporting Qualitative Research",
+      "url": "https://www.equator-network.org/reporting-guidelines/coreq/",
+      "checklist_url": "https://www.equator-network.org/reporting-guidelines/coreq/",
+      "study_types": ["qualitative research", "phenomenology", "grounded theory", "ethnography"]
+    },
+    "TRIPOD": {
+      "full_name": "Transparent Reporting of a multivariable prediction model for Individual Prognosis Or Diagnosis",
+      "url": "https://www.tripod-statement.org/",
+      "checklist_url": "https://www.tripod-statement.org/checklists/",
+      "study_types": ["prediction model", "prognostic model", "diagnostic model", "machine learning model", "risk score"]
+    },
+    "CHEERS": {
+      "full_name": "Consolidated Health Economic Evaluation Reporting Standards",
+      "url": "https://www.ispor.org/heor-resources/more/healtheconomicevaluationreportingstandards.aspx",
+      "checklist_url": "https://www.ispor.org/heor-resources/more/healtheconomicevaluationreportingstandards.aspx",
+      "study_types": ["economic evaluation", "cost-effectiveness", "health technology assessment"]
+    },
+    "AGREE": {
+      "full_name": "Appraisal of Guidelines for Research and Evaluation",
+      "url": "https://www.agreetrust.org/",
+      "checklist_url": "https://www.agreetrust.org/resource-centre/agree-ii/",
+      "study_types": ["clinical practice guideline", "guideline development"]
+    },
+    "MIQE": {
+      "full_name": "Minimum Information for Publication of Quantitative Real-Time PCR Experiments",
+      "url": "https://rdml.org/miqe.html",
+      "checklist_url": "https://rdml.org/miqe.html",
+      "study_types": ["qpcr", "rt-pcr", "gene expression"]
+    },
+    "REMARK": {
+      "full_name": "Reporting Recommendations for Tumor Marker Prognostic Studies",
+      "url": "https://www.equator-network.org/reporting-guidelines/remark/",
+      "checklist_url": "https://www.equator-network.org/reporting-guidelines/remark/",
+      "study_types": ["tumor marker", "prognostic marker", "biomarker"]
+    },
+    "CNPR": {
+      "full_name": "Chinese Nutrition Society Preferred Reporting (placeholder for CN-specific guidelines)",
+      "url": "",
+      "checklist_url": "",
+      "study_types": ["nutrition survey", "dietary assessment"]
+    }
+  },
+  "default_guidelines": ["STROBE", "SRQR"],
+  "cross_cutting": [
+    "Declare all pre-registered endpoints and any deviations.",
+    "Report sample size calculations and statistical assumptions.",
+    "Share data and code availability statements.",
+    "Disclose funding, conflicts of interest, and ethics approvals.",
+    "Provide a completed checklist as supplementary material when required."
+  ]
+}

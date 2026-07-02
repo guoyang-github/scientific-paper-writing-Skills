@@ -8,9 +8,52 @@ allowed-tools: [Read, Write, Edit, Bash]
 
 ## Overview
 
-**Note: This skill contains no automation scripts. It is a pure knowledge/reference skill providing structured evaluation checklists and criteria.**
-
 Peer review is a systematic process for evaluating scientific manuscripts. Assess methodology, statistics, design, reproducibility, ethics, and reporting standards. Apply this skill for manuscript and grant review across disciplines with constructive, rigorous evaluation.
+
+This skill now includes command-line automation scripts that parse manuscripts, score them against venue-specific dimensions, and generate structured review artifacts (`review_report.md`, `revision_checklist.md`). The checklists and criteria remain available as reference material.
+
+## Automation Scripts
+
+All scripts live in `skills/scientific-peer-review/scripts/`. They use free public APIs (OpenAlex, Semantic Scholar) only for optional venue metadata lookup and degrade gracefully to template/spec output when offline.
+
+| Script | Purpose | Input | Output |
+|---|---|---|---|
+| `pdf_review.py` | Parse a PDF or Markdown manuscript and segment it by IMRAD sections. | `.pdf`, `.md`, `.txt`, or parsed `.json` | `parsed_manuscript.json` / Markdown preview |
+| `structured_review.py` | Score the manuscript across venue-specific dimensions and generate Major/Minor comments. | Parsed JSON or raw manuscript file | `review.json` |
+| `revision_checklist.py` | Convert the structured review into an actionable `revision_checklist.md`. | `review.json` | `revision_checklist.md` |
+| `review_report.py` | Summarize the structured review into a polished `review_report.md`. | `review.json` | `review_report.md` |
+
+### Example Commands
+
+Parse a manuscript PDF into IMRAD sections:
+
+```bash
+python skills/scientific-peer-review/scripts/pdf_review.py manuscript.pdf -o review/parsed.json
+```
+
+Run a structured review for a target journal:
+
+```bash
+python skills/scientific-peer-review/scripts/structured_review.py review/parsed.json \
+  --venue "Nature" --venue-type journal -o review/review.json
+```
+
+Let the script resolve the venue from a DOI:
+
+```bash
+python skills/scientific-peer-review/scripts/structured_review.py review/parsed.json \
+  --doi 10.1038/s41586-020-1234-5 -o review/review.json
+```
+
+Generate the two standard review artifacts:
+
+```bash
+python skills/scientific-peer-review/scripts/review_report.py review/review.json \
+  --title "My Manuscript Title" --research-question "Does X affect Y?" -o review/review_report.md
+
+python skills/scientific-peer-review/scripts/revision_checklist.py review/review.json \
+  --title "My Manuscript Title" -o review/revision_checklist.md
+```
 
 ## When to Use This Skill
 
@@ -550,10 +593,55 @@ Before finalizing the review, verify:
 
 ---
 
+## Prompt Templates
+
+Use these prompts to drive the automation scripts or to guide an LLM-based review.
+
+### Template 1: First-Pass Structured Review
+
+```
+You are an expert peer reviewer for {venue}. Review the attached manuscript and produce:
+1. An overall recommendation (Accept / Minor Revision / Major Revision / Reject).
+2. Per-dimension scores (1–5) for: Significance, Methodological Rigor, Statistics, Reproducibility, Reporting/Ethics, Clarity.
+3. Numbered Major comments that must be addressed for publication.
+4. Numbered Minor comments that would improve the manuscript.
+5. A 2–3 sentence summary statement.
+
+Be specific, cite section/line locations, and keep the tone constructive.
+```
+
+### Template 2: Revision Checklist from Review Report
+
+```
+Convert the following peer-review comments into an actionable revision checklist. For each comment, provide:
+- A unique ID (M01, M02… for major; m01, m02… for minor).
+- The section or location to revise.
+- The specific issue.
+- A concrete action the authors should take.
+- An empty checkbox `[ ]` for tracking completion.
+
+Review comments:
+{major_comments}
+{minor_comments}
+```
+
+### Template 3: Response Letter Draft
+
+```
+Draft a response letter to the reviewers for the manuscript titled "{title}". Address each comment ID from the review report:
+- Restate the comment briefly.
+- Describe the change made (with page/line references).
+- If a comment is not addressed, explain why respectfully.
+
+Use a professional, concise tone. Output in Markdown.
+```
+
+---
+
 ## Integration with Other Skills
 
 This skill connects to the broader research workflow:
 
-- **scientific-manuscript** — Use as a self-review tool before submitting your own paper; the checklists and criteria help identify weaknesses early
+- **scientific-manuscript** — Use as a self-review tool before submitting your own paper; the checklists and criteria help identify weaknesses early; `review_report.md` and `revision_checklist.md` can feed into `response_letter.md`
 - **scientific-research-design** — The methodological and statistical criteria applied here should inform how you design your own studies
 - **scientific-grant-writing** — Grant proposals can be evaluated using the same rigor frameworks; mock peer review strengthens applications

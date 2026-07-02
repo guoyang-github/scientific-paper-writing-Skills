@@ -5,7 +5,12 @@ import json
 import sys
 from pathlib import Path
 
-from state_manager import load_state, save_state, VALID_STAGES, VALID_WORKFLOW_STATUSES
+from state_manager import load_state, VALID_STAGES, VALID_WORKFLOW_STATUSES
+
+# Path to external skill registry (relative to this script)
+EXTERNAL_SKILL_REGISTRY = (
+    Path(__file__).parent.parent / "references" / "external_skill_registry.json"
+)
 
 # Workflow definitions: workflow_id -> ordered list of stages
 WORKFLOW_DEFINITIONS = {
@@ -15,11 +20,13 @@ WORKFLOW_DEFINITIONS = {
         "design",
         "analysis",
         "manuscript",
+        "ethics",
         "review",
         "communication",
     ],
     "data_to_paper": [
         "manuscript",
+        "ethics",
         "review",
         "communication",
     ],
@@ -30,6 +37,7 @@ WORKFLOW_DEFINITIONS = {
         "ideation",
         "literature",
         "design",
+        "ethics",
         "grant",
     ],
     "quick_poster": [
@@ -39,6 +47,7 @@ WORKFLOW_DEFINITIONS = {
     "review_and_revise": [
         "review",
         "manuscript",
+        "ethics",
         "communication",
     ],
 }
@@ -49,10 +58,101 @@ STAGE_DEPENDENCIES = {
     "design": ["literature"],
     "analysis": ["design"],
     "manuscript": ["design"],
+    "ethics": [],
     "review": ["manuscript"],
     "communication": ["manuscript"],
     "grant": ["design"],
 }
+
+# External skill triggers: stage -> skill_id -> expected manifest
+EXTERNAL_SKILL_TRIGGERS = {
+    "analysis": {
+        "scientific-data-analysis": "analysis_manifest.json",
+        "scientific-visualization": "figure_manifest.json",
+    },
+    "manuscript": {
+        "scientific-visualization": "figure_manifest.json",
+        "scientific-illustration": "schematic_manifest.json",
+    },
+    "design": {
+        "scientific-illustration": "schematic_manifest.json",
+    },
+    "communication": {
+        "scientific-illustration": "schematic_manifest.json",
+    },
+}
+
+
+def load_external_skill_registry() -> dict:
+    """Load the external skill registry."""
+    if not EXTERNAL_SKILL_REGISTRY.exists():
+        return {"external_skills": []}
+    try:
+        with open(EXTERNAL_SKILL_REGISTRY, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (json.JSONDecodeError, OSError):
+        return {"external_skills": []}
+
+
+def get_external_skill_by_id(
+    skill_id: str, registry: dict | None = None
+) -> dict | None:
+    """Return external skill definition by skill_id."""
+    if registry is None:
+        registry = load_external_skill_registry()
+    for skill in registry.get("external_skills", []):
+        if skill.get("skill_id") == skill_id:
+            return skill
+    return None
+
+
+def has_artifact(base_dir: Path, filename: str, state: dict) -> bool:
+    """Check if an artifact filename exists in any stage or on disk."""
+    for stage_arts in state.get("artifacts", {}).values():
+        for art in stage_arts:
+            if Path(art).name == filename:
+                return True
+    return (base_dir / filename).exists()
+
+
+def suggest_external_skills(stage: str, base_dir: Path, state: dict) -> list[dict]:
+    """Suggest external skills when a stage is missing expected manifests."""
+    suggestions = []
+    triggers = EXTERNAL_SKILL_TRIGGERS.get(stage, {})
+    for skill_id, manifest in triggers.items():
+        if not has_artifact(base_dir, manifest, state):
+            skill = get_external_skill_by_id(skill_id)
+            if skill:
+                suggestions.append(
+                    {
+                        "skill_id": skill_id,
+                        "name": skill.get("name", skill_id),
+                        "missing_manifest": manifest,
+                        "handoff_prompt": skill.get(
+                            "handoff_prompt",
+                            f"Consider using external skill {skill_id}.",
+                        ),
+                        "expected_outputs": skill.get("expected_outputs", {}),
+                    }
+                )
+    return suggestions
+
+
+def recovery_suggestion(
+    stage: str, missing_deps: list[str], external_suggestions: list[dict]
+) -> str:
+    """Return a human-readable recovery suggestion for a blocked stage."""
+    if missing_deps:
+        return (
+            f"Complete prerequisite stage(s): {', '.join(missing_deps)} "
+            f"before starting {stage}."
+        )
+    if external_suggestions:
+        names = ", ".join(s["name"] for s in external_suggestions)
+        return f"External skill handoff recommended: {names}."
+    return (
+        f"Stage '{stage}' is pending. Add artifacts or complete prior stages to proceed."
+    )
 
 
 def validate_state(state: dict) -> list[dict]:
@@ -136,7 +236,9 @@ def validate_state(state: dict) -> list[dict]:
     return issues
 
 
-def get_workflow_progress(state: dict, workflow_id: str) -> dict:
+def get_workflow_progress(
+    state: dict, workflow_id: str, base_dir: Path | None = None
+) -> dict:
     """Calculate progress for a specific workflow."""
     if workflow_id not in WORKFLOW_DEFINITIONS:
         return {
@@ -164,6 +266,13 @@ def get_workflow_progress(state: dict, workflow_id: str) -> dict:
         deps = STAGE_DEPENDENCIES.get(stage, [])
         missing_deps = [d for d in deps if d not in completed and d != stage]
 
+        # External skill suggestions for stages that still need action
+        external_suggestions = []
+        if base_dir is not None and status != "completed":
+            external_suggestions = suggest_external_skills(stage, base_dir, state)
+
+        recovery = recovery_suggestion(stage, missing_deps, external_suggestions)
+
         stage_status.append(
             {
                 "stage": stage,
@@ -171,6 +280,8 @@ def get_workflow_progress(state: dict, workflow_id: str) -> dict:
                 "dependencies": deps,
                 "missing_dependencies": missing_deps,
                 "can_start": len(missing_deps) == 0 or status != "pending",
+                "external_skill_suggestions": external_suggestions,
+                "recovery_suggestion": recovery,
             }
         )
 
@@ -198,7 +309,9 @@ def get_workflow_progress(state: dict, workflow_id: str) -> dict:
     }
 
 
-def report(base_dir: Path, workflow_id: str | None = None, project_id: str | None = None) -> dict:
+def report(
+    base_dir: Path, workflow_id: str | None = None, project_id: str | None = None
+) -> dict:
     """Generate a full progress report."""
     state = load_state(base_dir, project_id)
     issues = validate_state(state)
@@ -207,12 +320,22 @@ def report(base_dir: Path, workflow_id: str | None = None, project_id: str | Non
     if workflow_id is None:
         workflow_id = state.get("active_workflow", "paper_pipeline")
 
-    progress = get_workflow_progress(state, workflow_id)
+    progress = get_workflow_progress(state, workflow_id, base_dir)
 
     # Also report on all workflows in state
     all_workflows = {}
     for wf_id in state.get("workflows", {}):
-        all_workflows[wf_id] = get_workflow_progress(state, wf_id)
+        all_workflows[wf_id] = get_workflow_progress(state, wf_id, base_dir)
+
+    # Collect external skill handoffs across actionable stages
+    external_recommendations = []
+    seen = set()
+    for ss in progress.get("stage_status", []):
+        for sugg in ss.get("external_skill_suggestions", []):
+            key = sugg["skill_id"]
+            if key not in seen:
+                seen.add(key)
+                external_recommendations.append(sugg)
 
     return {
         "project_id": state.get("project_id"),
@@ -222,13 +345,14 @@ def report(base_dir: Path, workflow_id: str | None = None, project_id: str | Non
         "validation_issues": issues,
         "primary_workflow": progress,
         "all_workflows": all_workflows,
+        "external_skill_recommendations": external_recommendations,
         "metadata": state.get("metadata", {}),
     }
 
 
 def print_report(report_data: dict) -> None:
     """Print a human-readable report."""
-    print(f"Workflow Progress Report")
+    print("Workflow Progress Report")
     print(f"{'=' * 60}")
     print(f"Project ID:      {report_data['project_id']}")
     print(f"Current Stage:   {report_data['current_stage'].upper()}")
@@ -268,9 +392,24 @@ def print_report(report_data: dict) -> None:
             deps = ""
             if ss["missing_dependencies"]:
                 deps = f" (needs: {', '.join(ss['missing_dependencies'])})"
-            print(
-                f"  {icon} {ss['stage']:15s} {ss['status']:12s}{deps}"
-            )
+            print(f"  {icon} {ss['stage']:15s} {ss['status']:12s}{deps}")
+            if ss.get("external_skill_suggestions"):
+                for sugg in ss["external_skill_suggestions"]:
+                    print(f"      -> External: {sugg['name']} ({sugg['skill_id']})")
+                    print(f"         Missing: {sugg['missing_manifest']}")
+                    print(f"         Prompt: {sugg['handoff_prompt']}")
+            if ss["status"] in ("pending", "in_progress") and ss.get(
+                "recovery_suggestion"
+            ):
+                print(f"      -> Recovery: {ss['recovery_suggestion']}")
+
+    # External skill recommendations summary
+    if report_data.get("external_skill_recommendations"):
+        print()
+        print("External Skill Handoffs:")
+        for sugg in report_data["external_skill_recommendations"]:
+            print(f"  - {sugg['name']} ({sugg['skill_id']})")
+            print(f"    {sugg['handoff_prompt']}")
 
     print()
     print("Metadata:")
@@ -300,9 +439,7 @@ def main():
     parser.add_argument(
         "--workflow", type=str, default=None, help="Workflow to report on"
     )
-    parser.add_argument(
-        "--json", action="store_true", help="Output raw JSON"
-    )
+    parser.add_argument("--json", action="store_true", help="Output raw JSON")
     parser.add_argument(
         "--validate-only",
         action="store_true",

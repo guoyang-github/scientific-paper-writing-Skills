@@ -486,7 +486,99 @@ gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 \
 
 ---
 
-# Part 3: Integration with Other Skills
+# Part 3: Research Dissemination Storytelling
+
+## Overview
+
+Beyond slides and posters, effective science communication requires a **clear narrative**, **audience-aware language**, and **ready-to-record scripts**. This section covers four lightweight tools that turn a finished manuscript or slide plan into reusable communication assets.
+
+All Markdown artifacts produced here include the standard YAML frontmatter defined in `scientific-orchestrator/references/artifact_schema.md` (`stage: communication`, `generated_by: scientific-communication`, etc.).
+
+## Scripts
+
+| Script | Purpose | Input | Output |
+|---|---|---|---|
+| `scripts/narrative_extractor.py` | Build a story-driven slide sequence from `manuscript.md` | `manuscript.md` | `presentation_plan.md` |
+| `scripts/audience_adapter.py` | Rewrite text for expert / interdisciplinary / public audiences | text or `manuscript.md` | `adapted_text.md` |
+| `scripts/speaker_notes.py` | Generate timed speaker notes from a slide plan or `.pptx` | `presentation_plan.md` or `.pptx` | `speaker_notes.md` |
+| `scripts/video_abstract_script.py` | Produce a 2-minute video abstract script | `manuscript.md` | `video_abstract_script.md` |
+
+## Workflow: From Manuscript to Talk
+
+1. **Extract the narrative**
+   ```bash
+   python scripts/narrative_extractor.py manuscript.md -o presentation_plan.md --keywords "your topic"
+   ```
+   This reads IMRaD sections, identifies key findings, and proposes a slide-level story arc (setup → conflict → resolution). The optional `--keywords` flag queries OpenAlex for related-work context; if the network is unavailable, the plan is still generated.
+
+2. **Adapt language to the audience**
+   ```bash
+   python scripts/audience_adapter.py presentation_plan.md interdisciplinary -o presentation_plan_interdisciplinary.md
+   python scripts/audience_adapter.py manuscript.md public -o manuscript_public.md
+   ```
+   The default adapter uses deterministic rules. If `OPENAI_API_KEY` is set (or `--llm-api-key` is passed), the text is further refined by an LLM; otherwise it degrades to the heuristic output.
+
+3. **Generate speaker notes**
+   ```bash
+   python scripts/speaker_notes.py presentation_plan.md -o speaker_notes.md --duration 12
+   ```
+   Accepts a Markdown slide plan or a `.pptx` file. Outputs estimated per-slide timing and a short speaking script for each slide.
+
+4. **Produce a video abstract script**
+   ```bash
+   python scripts/video_abstract_script.py manuscript.md -o video_abstract_script.md --verify-dois
+   ```
+   Generates a ~2-minute, 4-scene voiceover script with visuals and on-screen text cues. The optional `--verify-dois` flag checks cited DOIs against CrossRef in a best-effort manner.
+
+## Prompt Templates
+
+### Narrative Extraction
+```
+Read the manuscript at manuscript.md and produce a presentation plan with:
+- A 3-act story arc (setup, conflict, resolution)
+- 6-8 recommended slides
+- One speaker note per slide
+- Suggested transitions between slides
+Output as presentation_plan.md with standard communication-stage frontmatter.
+```
+
+### Audience Adaptation
+```
+Rewrite the following scientific text for a public audience:
+- Replace jargon with everyday language
+- Use one concrete analogy
+- Lead with why the result matters
+- Avoid statistical notation
+```
+
+### Speaker Notes
+```
+For each slide in the attached plan, generate:
+- A 20-30 second spoken script
+- A transition cue to the next slide
+- Estimated delivery time
+Keep the tone conversational and avoid reading bullet points verbatim.
+```
+
+### Video Abstract
+```
+Create a 2-minute video abstract script from this manuscript. Structure it as:
+- 00:00-00:30 Hook and problem
+- 00:30-00:50 Approach
+- 00:50-01:30 Main finding
+- 01:30-02:00 Impact and take-home message
+For each scene specify visual, on-screen text, and voiceover.
+```
+
+## Integration with Other Skills
+
+- **scientific-manuscript** — `narrative_extractor.py` and `video_abstract_script.py` consume `manuscript.md`
+- **scientific-literature-review** — `narrative_extractor.py` can pull related-work context from OpenAlex
+- **External visualization/illustration skills** — figure assets referenced by the scripts should be produced by the external visualization skill set and placed in `figures/` / `schematics/`
+
+---
+
+# Part 4: Integration with Other Skills
 
 This skill works synergistically with:
 - **scientific-manuscript** — Extract content, figures, and citations from written papers
@@ -494,7 +586,7 @@ This skill works synergistically with:
 
 ---
 
-# Part 4: Resources and References
+# Part 5: Resources and References
 
 ### Slides
 - `references/slide_design_principles.md` — Slide design principles and templates
@@ -508,6 +600,12 @@ This skill works synergistically with:
 - `assets/tikzposter_template.tex` — tikzposter LaTeX template
 - `references/latex_poster_packages.md` — LaTeX poster packages guide
 - `references/poster_design_principles.md` — Poster design best practices
+
+### Dissemination Storytelling
+- `scripts/narrative_extractor.py` — Build a story-driven slide sequence from a manuscript
+- `scripts/audience_adapter.py` — Adapt text for expert, interdisciplinary, or public audiences
+- `scripts/speaker_notes.py` — Generate timed speaker notes from a slide plan or PPTX
+- `scripts/video_abstract_script.py` — Generate a 2-minute video abstract script
 
 ### External Resources
 - Nature Figure Guidelines: https://www.nature.com/nature/for-authors/final-submission

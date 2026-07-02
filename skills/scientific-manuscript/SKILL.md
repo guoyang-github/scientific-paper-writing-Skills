@@ -623,3 +623,227 @@ This skill connects to the broader research workflow:
 - **scientific-research-design** — The experimental design determines the Methods structure and the logical flow of Results
 - **scientific-peer-review** — Apply peer-review criteria to your own manuscript before submission; this skill's checklists are a self-review tool
 - **scientific-communication** — Manuscript content can be adapted into conference presentations, posters, and slide decks
+
+---
+
+# Part 11: Phase 4 — Advanced Manuscript Writing Tools
+
+This section documents the additional scripts introduced in Phase 4 of the writing-pipeline optimization plan. Each tool is command-line driven, produces JSON or Markdown, validates DOIs through CrossRef where applicable, and degrades gracefully when no API key or source file is available.
+
+## Tools Overview
+
+| Script | Purpose | Typical Output |
+|---|---|---|
+| `citation_grounded_writer.py` | Write a source-anchored paragraph from retrieved papers; validates every DOI via CrossRef | `paragraph.md` / `paragraph.json` |
+| `reviewer_agent.py` | Simulate a five-dimension structured peer review | `review_report.md` / `.json` |
+| `reviser_agent.py` | Convert a review report into a revision plan and revised manuscript draft | `revised_manuscript.md` / `.json` |
+| `asset_library.py` | Index example papers and author history, extract style fragments and statistics | `asset_library.md` / `.json` |
+| `response_letter.py` | Parse reviewer comments into an itemized response letter with page/line placeholders | `response_letter.md` / `.json` |
+| `cover_letter.py` | Generate a submission cover letter from manuscript metadata | `cover_letter.md` / `.json` |
+| `highlights.py` | Generate 3-5 bullet-point highlights from a manuscript or key findings | `highlights.md` / `.json` |
+| `graphical_abstract_text.py` | Produce a textual brief for an illustrator or external visualization skill | `graphical_abstract.md` / `.json` |
+| `journal_compliance.py` | Check word counts, figure/table/reference limits, and citation style; generate a pre-submission checklist | `checklist.md` / `.json` |
+
+---
+
+## Citation-Grounded Paragraph Writer
+
+Use this tool when you have a JSON list of retrieved papers and want a draft paragraph where every claim is anchored to a source.
+
+**Input JSON format:**
+
+```json
+[
+  {
+    "doi": "10.1038/s41586-021-03819-2",
+    "title": "Example paper title",
+    "authors": ["Smith J", "Doe A"],
+    "year": 2021,
+    "finding": "One-sentence summary of the relevant finding"
+  }
+]
+```
+
+**Example commands:**
+
+```bash
+python scripts/citation_grounded_writer.py "Introduction to CRISPR therapies" \
+  --papers papers.json --style numeric -o paragraph.md
+
+python scripts/citation_grounded_writer.py "OpenAlex query demo" \
+  --query "single-cell CRISPR screening" --limit 10 -o paragraph.md
+```
+
+**Prompt template:**
+
+> Given the retrieved papers above, write one flowing paragraph for the **{section}** of a manuscript targeting **{journal}**. Each sentence must cite a source. Validate every DOI against CrossRef and flag any that do not resolve.
+
+---
+
+## Reviewer & Reviser Agents
+
+Use these tools to self-review a draft before submission or to plan revisions from external reviews.
+
+**Example commands:**
+
+```bash
+# Structured five-dimension review
+python scripts/reviewer_agent.py manuscript.md --venue "Blood" -o review_report.md --report review_report.json
+
+# Generate revision plan and revised draft
+python scripts/reviser_agent.py manuscript.md --review review_report.json -o revised_manuscript.md
+```
+
+**Review dimensions:** Significance, Originality, Methodology, Clarity, Ethics / Reporting. You can override them with `--criteria custom_dims.json`:
+
+```json
+[
+  {"id": "significance", "name": "Significance", "weight": 1.0},
+  {"id": "originality", "name": "Originality", "weight": 1.0}
+]
+```
+
+**Prompt template:**
+
+> Review the attached manuscript as if you were a reviewer for **{venue}**. Score each dimension 1-10, list strengths and weaknesses, and produce Major and Minor comments. Then use the reviser agent to map each comment to a concrete action, target section, and page/line placeholder.
+
+---
+
+## Asset Library
+
+Use this tool to index example papers and your own historical manuscripts so the writing style can be imitated consistently.
+
+**Example command:**
+
+```bash
+python scripts/asset_library.py \
+  --exemplars-dir assets/exemplars \
+  --author-dir assets/author_history \
+  --section Introduction -o asset_library.md
+```
+
+**Prompt template:**
+
+> Build a style library from the exemplars in `{exemplars_dir}` and the author's prior manuscripts in `{author_dir}`. Report average sentence length, common vocabulary, and 2-3 opening-sentence fragments per section.
+
+---
+
+## Response Letter Generator
+
+Parses plain-text reviewer comments into a structured response letter.
+
+**Example command:**
+
+```bash
+python scripts/response_letter.py reviews.txt --manuscript manuscript.md -o response_letter.md
+```
+
+Supported comment formats:
+
+```text
+Reviewer 1:
+Comment 1: The methods are insufficiently described.
+2. Please report effect sizes.
+```
+
+**Prompt template:**
+
+> Generate a point-by-point response letter for the reviewer comments in `{reviews_file}`. For each comment, draft a polite response, describe the concrete change made, and leave placeholders for page and line numbers.
+
+---
+
+## Cover Letter, Highlights, and Graphical Abstract
+
+Use these tools to generate the submission accessories that most journals require.
+
+**Example commands:**
+
+```bash
+python scripts/cover_letter.py --manuscript manuscript.md \
+  --target-journal "Nature Medicine" --corresponding-author "Dr. Jane Doe" -o cover_letter.md
+
+python scripts/highlights.py --manuscript manuscript.md --count 4 -o highlights.md
+
+python scripts/graphical_abstract_text.py --manuscript manuscript.md \
+  --panel "Panel A: Disease mechanism" --panel "Panel B: Therapeutic intervention" \
+  -o graphical_abstract.md
+```
+
+**Prompt templates:**
+
+> Write a cover letter for submission to **{journal}** that states the title, one-sentence summary, significance, fit for the journal, and author disclosures.
+
+> Extract up to **{n}** concise highlights (≤25 words each) from the manuscript.
+
+> Produce a textual brief for a graphical abstract: one central sentence plus 3-4 panel descriptions and output-format instructions for an illustrator.
+
+---
+
+## Journal Compliance Checker
+
+Validates the manuscript against preset journal rules or a custom JSON guidelines file.
+
+**Example commands:**
+
+```bash
+python scripts/journal_compliance.py manuscript.md --journal nature -o checklist.md
+python scripts/journal_compliance.py manuscript.md --guidelines custom_rules.json -o checklist.md
+```
+
+**Custom guidelines JSON example:**
+
+```json
+{
+  "word_limit": 4000,
+  "abstract_words": 250,
+  "max_figures": 6,
+  "max_tables": 4,
+  "max_references": 50,
+  "citation_style": "Vancouver"
+}
+```
+
+**Prompt template:**
+
+> Check the manuscript against the submission guidelines of **{journal}**. Report word counts, figure/table/reference counts, citation-style mismatch, and a final manual checklist.
+
+---
+
+## Phase 4 Workflow Summary
+
+A typical end-to-end sequence:
+
+```bash
+# 1. Write a citation-grounded paragraph
+python scripts/citation_grounded_writer.py "Background on topic X" \
+  --papers literature_search.json -o introduction_paragraph.md
+
+# 2. Self-review the draft
+python scripts/reviewer_agent.py manuscript.md --venue "Blood" \
+  -o review_report.md --report review_report.json
+
+# 3. Plan and draft revisions
+python scripts/reviser_agent.py manuscript.md --review review_report.json \
+  -o revised_manuscript.md
+
+# 4. Build a style library
+python scripts/asset_library.py --exemplars-dir assets/exemplars \
+  --author-dir assets/author_history -o asset_library.md
+
+# 5. Generate response letter, cover letter, highlights, and graphical abstract
+python scripts/response_letter.py reviews.txt --manuscript manuscript.md -o response_letter.md
+python scripts/cover_letter.py --manuscript revised_manuscript.md --target-journal "Blood" -o cover_letter.md
+python scripts/highlights.py --manuscript revised_manuscript.md --count 4 -o highlights.md
+python scripts/graphical_abstract_text.py --manuscript revised_manuscript.md -o graphical_abstract.md
+
+# 6. Final compliance check
+python scripts/journal_compliance.py revised_manuscript.md --journal blood -o submission_checklist.md
+```
+
+---
+
+## Notes and Limitations
+
+- All Phase 4 scripts use free public APIs (CrossRef, OpenAlex) and require no API key. If a network call fails, the tool prints a warning and continues with a template or best-effort output.
+- Natural-language generation is intentionally lightweight. The scripts produce structured drafts, placeholders, and heuristics. Final prose should always be reviewed and edited by the author.
+- Generated Markdown artifacts include the frontmatter defined in `scientific-orchestrator/references/artifact_schema.md` where applicable, enabling the orchestrator to detect manuscript-stage outputs.

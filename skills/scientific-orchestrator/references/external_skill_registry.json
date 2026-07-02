@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Registry of capabilities provided by external skill sets outside ./skills. The orchestrator uses this to route users to the appropriate external tool when a writing workflow requires figures, data analysis, or computation.",
+  "external_skills": [
+    {
+      "skill_id": "scientific-visualization",
+      "name": "数据可视化",
+      "provided_by": "external-visualization-skill-set",
+      "purpose": "Generate publication-ready data figures and plots from processed data.",
+      "trigger_stages": ["analysis", "manuscript"],
+      "inputs": {
+        "required": ["data_file_path", "figure_type", "target_journal"],
+        "optional": ["style_preset", "color_palette", "dimensions"]
+      },
+      "expected_outputs": {
+        "artifacts": ["figures/*.pdf", "figures/*.tiff", "figures/*.png", "figures/*.eps"],
+        "metadata": "figure_manifest.json"
+      },
+      "handoff_prompt": "数据图应由外部可视化技能集合生成。请提供数据文件路径、图表类型和目标期刊规范。"
+    },
+    {
+      "skill_id": "scientific-illustration",
+      "name": "科学插图",
+      "provided_by": "external-illustration-skill-set",
+      "purpose": "Generate conceptual diagrams, mechanism schematics, flowcharts, and graphical abstracts.",
+      "trigger_stages": ["design", "manuscript", "communication"],
+      "inputs": {
+        "required": ["diagram_description", "target_journal"],
+        "optional": ["style", "format", "dimensions"]
+      },
+      "expected_outputs": {
+        "artifacts": ["schematics/*.png", "schematics/*.pdf", "schematics/*.svg"],
+        "metadata": "schematic_manifest.json"
+      },
+      "handoff_prompt": "机制图/流程图应由外部插图技能集合生成。请提供图片描述和目标期刊规范。"
+    },
+    {
+      "skill_id": "scientific-data-analysis",
+      "name": "数据分析",
+      "provided_by": "external-data-analysis-skill-set",
+      "purpose": "Execute statistical analysis, power analysis, and reproducible computational pipelines.",
+      "trigger_stages": ["design", "analysis"],
+      "inputs": {
+        "required": ["data_file_path", "analysis_plan"],
+        "optional": ["statistical_test", "alpha", "power", "software"]
+      },
+      "expected_outputs": {
+        "artifacts": ["results/*.csv", "results/*.md", "analysis_log.md", "environment.yml"],
+        "metadata": "analysis_manifest.json"
+      },
+      "handoff_prompt": "统计分析与计算应由外部数据分析技能集合执行。请提供数据文件路径和分析计划。"
+    }
+  ]
+}

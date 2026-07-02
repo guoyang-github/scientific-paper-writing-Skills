@@ -8,8 +8,6 @@ allowed-tools: [Read, Write, Edit, Bash]
 
 ## Overview
 
-**Note: This skill contains no automation scripts. It is a pure knowledge/reference skill to guide LLM reasoning and structured thinking.**
-
 Scientific ideation is the complete process from generating novel research ideas to strategically selecting the right problem to pursue. This skill combines two essential capabilities:
 
 1. **Creative Brainstorming** — Generating novel ideas, exploring interdisciplinary connections, and identifying research gaps through collaborative, open-ended ideation.
@@ -40,6 +38,103 @@ Present users with three entry points:
 **3) Ask a strategic question** — to navigate the decision tree together
 
 This conversational entry meets scientists where they are and establishes a collaborative tone.
+
+---
+
+## Automation Scripts
+
+The `scripts/` directory provides command-line tools that formalize, evaluate, and plan research ideas. Each script follows the project conventions: argparse CLI, JSON/Markdown output, graceful error handling, and optional free public APIs (OpenAlex, Semantic Scholar, CrossRef). When an API is unavailable, the script degrades to template/spec output instead of failing.
+
+| Script | Purpose | Output | Optional API |
+|--------|---------|--------|--------------|
+| `scripts/idea_formalization.py` | 10-step research problem formalization worksheet | `research_question.md` / JSON | OpenAlex (similar work check) |
+| `scripts/panel_review.py` | Simulate 5-role panel review with dimension scores | `panel_review.md` / JSON | — |
+| `scripts/red_team.py` | Adversarial challenge and risk mitigation | `red_team_review.md` / JSON | Semantic Scholar (contradictory work) |
+| `scripts/reverse_planning.py` | Reverse timeline from target submission date | `reverse_plan.md` / JSON | CrossRef (journal info) |
+
+All Markdown artifacts include the YAML frontmatter defined in `scientific-orchestrator/references/artifact_schema.md` (`title`, `research_question`, `target_journal`, `stage`, `generated_by`, etc.).
+
+### Example Commands
+
+Generate a formalization worksheet and check OpenAlex for similar work:
+
+```bash
+python skills/scientific-ideation/scripts/idea_formalization.py \
+  "microbiome and depression" \
+  --question "Does gut microbiome composition predict antidepressant response?" \
+  --field psychiatry \
+  --target-journal "JAMA Psychiatry" \
+  --check-literature \
+  -o research_question.md
+```
+
+Run a simulated panel review:
+
+```bash
+python skills/scientific-ideation/scripts/panel_review.py \
+  --question "Does gut microbiome composition predict antidepressant response in MDD patients?" \
+  --topic "Microbiome antidepressant prediction" \
+  --field psychiatry \
+  --target-venue "JAMA Psychiatry" \
+  -o panel_review.md
+```
+
+Run an adversarial red-team review:
+
+```bash
+python skills/scientific-ideation/scripts/red_team.py \
+  --question "Gut microbiome composition causes better antidepressant response in MDD patients." \
+  --intensity aggressive \
+  --field psychiatry \
+  --target-venue "JAMA Psychiatry" \
+  -o red_team_review.md
+```
+
+Generate a reverse timeline:
+
+```bash
+python skills/scientific-ideation/scripts/reverse_planning.py \
+  "Nature Human Behaviour" \
+  --submission-date 2026-12-01 \
+  --start-date 2026-07-02 \
+  --question "Microbiome and antidepressant response" \
+  --check-journal \
+  -o reverse_plan.md
+```
+
+### Prompt Templates
+
+Use these prompts when invoking the ideation scripts or asking an LLM to guide the workflow.
+
+**Formalize a research question:**
+
+```text
+I have a rough idea: [one-sentence description].
+Please walk me through the 10-step formalization worksheet and produce a research_question.md with frontmatter.
+```
+
+**Simulate a panel review:**
+
+```text
+Please convene a simulated panel (methodologist, theorist, domain expert, skeptic, integrator) to review the following idea: [idea text].
+Score each dimension 1-9 and list concrete suggestions for improvement.
+```
+
+**Run a red-team challenge:**
+
+```text
+Please act as a red team and aggressively challenge this research claim: [claim].
+Identify hidden assumptions, methodological weaknesses, alternative explanations, external threats, feasibility risks, and ethics/compliance issues.
+For each challenge, propose a mitigation tactic.
+```
+
+**Reverse planning from a target venue:**
+
+```text
+I want to submit to [journal/conference] by [date].
+Starting from today, generate a reverse timeline with milestones for pilot, preregistration, data collection, analysis, draft, internal review, final revision, and submission.
+Flag any timeline conflicts.
+```
 
 ---
 
@@ -492,7 +587,8 @@ Based on course BIOE 395 taught at Stanford University.
 
 This skill connects to the broader research workflow:
 
-- **scientific-literature-review** — Use before and during ideation to validate that your chosen problem is grounded in current knowledge and identifies genuine gaps
-- **scientific-research-design** — The hypotheses and research questions generated here feed directly into experimental design and methodology planning
-- **scientific-grant-writing** — A well-chosen problem with clear impact assessment is the foundation of any competitive funding proposal
-- **scientific-manuscript** — The narrative and communication frameworks developed during ideation shape how the final paper is structured and positioned
+- **scientific-literature-review** — Use before and during ideation to validate that your chosen problem is grounded in current knowledge and identifies genuine gaps. `idea_formalization.py --check-literature` and `red_team.py --check-contradictions` provide lightweight previews.
+- **scientific-research-design** — The hypotheses and research questions generated here feed directly into experimental design and methodology planning. Use `panel_review.py` and `red_team.py` outputs to refine design decisions.
+- **scientific-grant-writing** — A well-chosen problem with clear impact assessment is the foundation of any competitive funding proposal. The panel review dimensions map naturally to grant review criteria.
+- **scientific-manuscript** — The narrative and communication frameworks developed during ideation shape how the final paper is structured and positioned. `reverse_planning.py` creates the submission roadmap.
+- **scientific-orchestrator** — The Markdown outputs (`research_question.md`, `panel_review.md`, `red_team_review.md`, `reverse_plan.md`) use the shared artifact frontmatter so the orchestrator can detect ideation-stage completion and route to the next stage.

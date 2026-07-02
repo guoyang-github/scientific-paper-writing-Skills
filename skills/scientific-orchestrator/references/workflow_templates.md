@@ -1,8 +1,23 @@
-<!-- Reference Metadata Type: Workflow Template Guide Last Verified: 2026-05-20 Version: 1.0.0 Note: Pre-defined multi-skill workflow sequences for the scientific orchestrator -->
+<!-- Reference Metadata Type: Workflow Template Guide Last Verified: 2026-07-02 Version: 1.1.0 Note: Pre-defined multi-skill workflow sequences for the scientific orchestrator -->
 
 # Workflow Templates
 
-Pre-defined multi-skill sequences for common research scenarios. Each workflow specifies stages, decision gates, estimated effort, and exit criteria.
+Pre-defined multi-skill sequences for common research scenarios. Each workflow specifies stages, decision gates, estimated effort, exit criteria, and external skill handoff points.
+
+## External Skill Handoff Points
+
+Several stages can produce outputs that are better handled by external skill sets registered in `external_skill_registry.json`. The orchestrator detects missing manifests and suggests handoffs automatically.
+
+| Stage | External Skill | Trigger (missing manifest) | Typical Output |
+|-------|----------------|---------------------------|----------------|
+| `design` | scientific-illustration | `schematic_manifest.json` | Conceptual diagrams, causal DAGs, protocol flowcharts |
+| `analysis` | scientific-data-analysis | `analysis_manifest.json` | Statistical results, power analysis, reproducible pipelines |
+| `analysis` / `manuscript` | scientific-visualization | `figure_manifest.json` | Publication-ready data figures |
+| `manuscript` / `communication` | scientific-illustration | `schematic_manifest.json` | Graphical abstracts, mechanism schematics |
+
+Handoff rule: if a stage is active and its expected external manifest is missing, the orchestrator reports an external skill recommendation with the handoff prompt from the registry.
+
+---
 
 ## Workflow 1: Paper Pipeline
 
@@ -29,13 +44,16 @@ Pre-defined multi-skill sequences for common research scenarios. Each workflow s
 [5] manuscript
     |
     v (gate: full draft complete)
-[6] peer-review (self-critique before submission)
+[6] ethics (optional quality gate)
+    |
+    v (gate: AI disclosure, reporting checklist, citation integrity verified)
+[7] peer-review (self-critique before submission)
     |
     v (gate: manuscript submitted)
-[7] peer-review (external response revision)
+[8] peer-review (external response revision)
     |
     v (gate: manuscript accepted)
-[8] communication
+[9] communication
 ```
 
 ### Decision Gates
@@ -46,7 +64,8 @@ Pre-defined multi-skill sequences for common research scenarios. Each workflow s
 | After literature | Are the knowledge gaps genuine and addressable? | Proceed to design | Return to ideation |
 | After design | Is the protocol feasible with available resources? | Proceed to execution | Revise design or scope |
 | After execution | Are the results sufficient to support a story? | Proceed to manuscript | Consider additional experiments |
-| After manuscript | Is the draft ready for co-author review? | Proceed to self-peer-review | Continue writing |
+| After manuscript | Is the draft ready for co-author review? | Proceed to ethics/self-peer-review | Continue writing |
+| After ethics | Are AI disclosure, reporting guidelines, and citations compliant? | Proceed to peer-review | Fix compliance gaps |
 | After peer-review | Are there major methodological concerns? | Revise manuscript | Submit to journal |
 
 ### Effort Estimates by Stage
@@ -58,6 +77,7 @@ Pre-defined multi-skill sequences for common research scenarios. Each workflow s
 | Design | scientific-research-design | 1-2 weeks | Yes |
 | Execution | (external) | 3-12 months | No |
 | Manuscript | scientific-manuscript | 2-6 weeks | Yes (writing + revision) |
+| Ethics | scientific-publishing-ethics | 1-3 days | Yes |
 | Peer Review | scientific-peer-review | 1-2 weeks | Yes |
 | Communication | scientific-communication | 3-7 days | Yes |
 
@@ -83,18 +103,22 @@ User can exit the workflow at any stage and resume later. Common exit points:
 [1] manuscript
     |
     v (gate: draft complete)
-[2] peer-review
+[2] ethics (optional quality gate)
+    |
+    v (gate: compliance checks passed)
+[3] peer-review
     |
     v (gate: submitted)
-[3] communication (post-acceptance)
+[4] communication (post-acceptance)
 ```
 
 ### Decision Gates
 
 | Gate | Question | If YES | If NO |
 |------|----------|--------|-------|
-| Entry | Is data analysis complete? | Begin manuscript | Complete analysis first |
-| After manuscript | Does the story hold together? | Proceed to peer-review | Restructure or add analysis |
+| Entry | Is data analysis complete? | Begin manuscript | Complete analysis first (external data-analysis skill) |
+| After manuscript | Does the story hold together? | Proceed to ethics/peer-review | Restructure or add analysis |
+| After ethics | Are reporting guidelines and disclosures complete? | Proceed to submission | Fix compliance gaps |
 
 ### Key Difference from Paper Pipeline
 - Skips ideation, literature, and design (assumed complete)
@@ -128,6 +152,9 @@ User can exit the workflow at any stage and resume later. Common exit points:
 - Lightning talk (5 min)
 - Seminar (45-60 min)
 
+### External Skill Handoff
+- If the presentation needs original schematics or graphical abstracts, route to `scientific-illustration` (external).
+
 ---
 
 ## Workflow 4: Grant Pipeline
@@ -149,7 +176,10 @@ User can exit the workflow at any stage and resume later. Common exit points:
 [3] research-design
     |
     v (gate: feasible plan with milestones)
-[4] grant-writing
+[4] ethics (optional quality gate)
+    |
+    v (gate: compliance and disclosure checks passed)
+[5] grant-writing
     |
     v (gate: proposal submitted)
 ```
@@ -160,7 +190,8 @@ User can exit the workflow at any stage and resume later. Common exit points:
 |------|----------|--------|-------|
 | After ideation | Is the concept innovative and significant? | Proceed to literature | Refine or pivot |
 | After literature | Is the gap well-supported by current literature? | Proceed to design | Expand literature search |
-| After design | Is the timeline realistic with available resources? | Proceed to grant-writing | Revise scope or budget |
+| After design | Is the timeline realistic with available resources? | Proceed to ethics/grant-writing | Revise scope or budget |
+| After ethics | Are required disclosures and reporting plans in place? | Proceed to submission | Fix compliance gaps |
 
 ### Agency-Specific Branches
 
@@ -218,7 +249,10 @@ At the grant-writing stage, the workflow branches by target agency:
 [2] manuscript (implement revisions)
     |
     v (gate: revisions complete)
-[3] communication (optional: supplementary materials)
+[3] ethics (optional re-check)
+    |
+    v (gate: disclosures and citations still valid)
+[4] communication (optional: supplementary materials)
 ```
 
 ### Decision Gates
@@ -228,11 +262,13 @@ At the grant-writing stage, the workflow branches by target agency:
 | Entry | Are all reviewer comments received? | Begin | Wait for all reviews |
 | After peer-review | Are there major methodological revisions? | Extend manuscript stage | Minor revisions only |
 | After manuscript | Are all points addressed in response letter? | Resubmit | Continue revisions |
+| After ethics | Did revisions introduce new AI-generated text or citations? | Update disclosures | Proceed to resubmit |
 
 ### Output Artifacts
 - Revised manuscript with tracked changes
 - Point-by-point response letter
 - Updated supplementary materials (if applicable)
+- Updated AI disclosure / citation integrity report (if changed)
 
 ---
 
@@ -242,9 +278,10 @@ Users and agents can define custom workflows by combining stages. Rules:
 
 1. **Every workflow must start with a clear goal** (publish, fund, present)
 2. **Stages must respect dependencies** — manuscript cannot precede research-design
-3. **Optional stages must be explicitly marked** — use brackets: `[communication]`
+3. **Optional stages must be explicitly marked** — use brackets: `[communication]`, `[ethics]`
 4. **Every workflow should have at least one exit point** defined
 5. **Gate conditions should be binary** (pass/fail) for agent clarity
+6. **External skill handoffs must reference the registry** — do not treat visualization, illustration, or data-analysis as internal skills
 
 ### Custom Workflow Example
 
@@ -254,7 +291,10 @@ Workflow: tool_paper
 
 [1] ideation (what problem does the tool solve?)
 [2] literature-review (existing tools and their limitations)
-[3] manuscript (focus on Methods and Benchmarking)
-[4] peer-review
-[5] communication (software demo at conference)
+[3] research-design (benchmark design)
+[4] analysis <-- EXTERNAL: scientific-data-analysis + scientific-visualization
+[5] manuscript (focus on Methods and Benchmarking)
+[6] [ethics] (AI disclosure, reporting checklist)
+[7] peer-review
+[8] communication (software demo at conference)
 ```

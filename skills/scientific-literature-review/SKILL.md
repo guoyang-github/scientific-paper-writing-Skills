@@ -1,6 +1,6 @@
 ---
 name: scientific-literature-review
-description: "Comprehensive scientific literature review and research synthesis. Combines systematic review methodology, multi-database literature search (PubMed, arXiv, bioRxiv, medRxiv), autonomous deep research, knowledge synthesis, and multi-agent analysis. Produces structured reports with verified citations in multiple academic styles."
+description: "Comprehensive scientific literature review and research synthesis. Combines systematic review methodology, parallel multi-database literature search (OpenAlex, Semantic Scholar, PubMed, arXiv, bioRxiv), query decomposition, evidence-table extraction, source-anchored synthesis, citation-graph expansion, local library scanning, autonomous deep research, and multi-agent analysis. Produces structured reports with verified citations in multiple academic styles."
 allowed-tools: [Read, Write, Edit, Bash]
 ---
 
@@ -376,6 +376,175 @@ Options:
 - **scientific-research-design**: Translate findings into testable experiments
 - **scientific-manuscript**: Embed literature review into paper sections
 
+---
+
+# Part 4: Phase 1 Optimized Literature Review Workflow
+
+This section documents the v1 workflow introduced in the approved optimization plan. It adds query decomposition, parallel multi-database search, evidence extraction, source-anchored synthesis, citation graph expansion, and local library scanning on top of the core methodology in Parts 1–3.
+
+## Workflow Overview
+
+```text
+Research Question
+        │
+        ▼
+query_decomposer.py  ──►  search_databases.py (parallel: OpenAlex, Semantic Scholar, PubMed, arXiv, bioRxiv)
+        │
+        ▼
+evidence_table.py  ──►  synthesize.py  ──►  citation_graph.py
+        │
+        ▼
+local_library.py (optional: merge Zotero / local PDF metadata)
+```
+
+## Step 1: Decompose the Research Question
+
+Break the question into 3–5 searchable sub-queries with rationale and recommended databases.
+
+```bash
+python scripts/query_decomposer.py \
+  "What is the role of microglia in Alzheimer's disease?" \
+  --output search_strategy.md
+```
+
+### Prompt Template: Query Decomposition
+
+```markdown
+You are a systematic review methodologist. Given the research question below,
+generate 3–5 sub-queries that cover: (1) core definitions/mechanisms,
+(2) current empirical evidence, (3) limitations and debates,
+(4) methods and tools, and (5) recent advances.
+
+Research question: {{RESEARCH_QUESTION}}
+
+For each sub-query provide:
+- Objective
+- Boolean/keyword query
+- Recommended databases
+- Rationale
+```
+
+## Step 2: Parallel Multi-Database Search
+
+`scripts/search_databases.py` now provides a unified query interface. It runs searches in parallel across OpenAlex, Semantic Scholar, PubMed, arXiv, and bioRxiv, normalizes the results to a common schema, and supports deduplication and ranking.
+
+```bash
+# Search PubMed + OpenAlex + arXiv (default 50 results per database)
+python scripts/search_databases.py --live \
+  "microglia Alzheimer's disease" \
+  --databases pubmed,openalex,arxiv \
+  --max-results 100 \
+  --year-start 2020 \
+  --year-end 2026 \
+  --deduplicate \
+  --rank citations \
+  --output search_results.json
+
+# Process an existing JSON file (backward-compatible)
+python scripts/search_databases.py search_results.json \
+  --deduplicate --format markdown --output search_results.md
+
+# Use optional API keys / polite pool emails
+python scripts/search_databases.py --live "CRISPR therapy" \
+  --databases semantic_scholar,pubmed \
+  --api-key "$SEMANTIC_SCHOLAR_API_KEY" \
+  --email "$NCBI_EMAIL" \
+  --output search_results.json
+```
+
+### Notes on Free APIs
+
+- **OpenAlex**: free, no key required; use `--email` for the polite pool.
+- **Semantic Scholar**: free; optional `--api-key` raises rate limits.
+- **PubMed / E-utilities**: free; optional NCBI API key (`--api-key`) raises rate to 10 req/sec.
+- **arXiv**: free, no key; subject to rate limits.
+- **bioRxiv**: date-range API with client-side term filtering; best-effort and may return fewer results.
+
+## Step 3: Build an Evidence Table
+
+Extract inferred study design, sample size, main findings, and limitations from search results.
+
+```bash
+python scripts/evidence_table.py search_results.json \
+  --question "What is the role of microglia in Alzheimer's disease?" \
+  --output evidence_table.md
+```
+
+### Prompt Template: Evidence Extraction
+
+```markdown
+For each study in the attached evidence table, verify and complete:
+- Study design (RCT, cohort, case-control, systematic review, etc.)
+- Sample size and population
+- Key methods
+- Main findings, with effect sizes and confidence intervals where reported
+- Limitations and risk-of-bias notes
+
+Flag any rows where the heuristic extraction is uncertain.
+```
+
+## Step 4: Generate a Source-Anchored Synthesis
+
+Produce a draft synthesis in which each section cites source records.
+
+```bash
+python scripts/synthesize.py search_results.json \
+  --question "What is the role of microglia in Alzheimer's disease?" \
+  --output literature_synthesis.md
+```
+
+### Prompt Template: Synthesis Review
+
+```markdown
+Review the attached `literature_synthesis.md`. For each thematic claim:
+1. Confirm the claim is supported by the cited records.
+2. Replace heuristic statements with full-text thematic analysis.
+3. Add nuance: conflicting evidence, effect heterogeneity, and certainty limits.
+4. Ensure every conclusion is anchored to one or more [^N^] citations.
+```
+
+## Step 5: Expand via Citation Graph
+
+Use OpenAlex relationships to find foundational (backward) and recent (forward) papers around a seed paper.
+
+```bash
+python scripts/citation_graph.py 10.1038/s41586-021-03819-2 \
+  --max-backward 50 \
+  --max-forward 100 \
+  --output citation_graph.md
+```
+
+## Step 6: Incorporate Local Library
+
+Merge metadata from a local Zotero SQLite database and/or a directory of PDFs.
+
+```bash
+# Zotero only
+python scripts/local_library.py --zotero-dir ~/Zotero --output zotero_report.md
+
+# Local PDFs only
+python scripts/local_library.py --pdf-dir ./papers --recursive --output pdf_report.md
+
+# Both
+python scripts/local_library.py \
+  --zotero-dir ~/Zotero \
+  --pdf-dir ./papers \
+  --output local_library_report.md
+```
+
+**Note:** Install `PyPDF2` (`pip install PyPDF2`) to enable PDF title/author/DOI extraction.
+
+## Phase 1 Quality Checklist
+
+- [ ] Research question decomposed into 3–5 sub-queries
+- [ ] At least 3 complementary databases searched
+- [ ] Search results deduplicated and ranked
+- [ ] Evidence table reviewed and corrected
+- [ ] Synthesis claims anchored to source records
+- [ ] Citation graph used to find key backward/forward papers
+- [ ] Local library (Zotero/PDFs) merged where applicable
+- [ ] All DOIs verified with `verify_citations.py`
+
 ## Resources
 
 ### Bundled Resources
@@ -383,7 +552,12 @@ Options:
 **Scripts:**
 - `scripts/verify_citations.py`: Verify DOIs and generate formatted citations
 - `scripts/generate_pdf.py`: Convert markdown to professional PDF
-- `scripts/search_databases.py`: Process, deduplicate, and format search results
+- `scripts/search_databases.py`: Unified multi-database search (OpenAlex, Semantic Scholar, PubMed, arXiv, bioRxiv) with parallel execution, deduplication, and ranking
+- `scripts/query_decomposer.py`: Decompose a research question into 3–5 sub-queries
+- `scripts/evidence_table.py`: Extract study design, sample size, main findings, and limitations into a Markdown table
+- `scripts/synthesize.py`: Generate a source-anchored literature synthesis with citations
+- `scripts/citation_graph.py`: Build forward/backward citation recommendations from OpenAlex
+- `scripts/local_library.py`: Scan Zotero SQLite and local PDF metadata
 
 **Assets:**
 - `assets/review_template.md`: Complete literature review template

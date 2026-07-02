@@ -1200,12 +1200,159 @@ Load these references as needed when working on specific aspects of grant writin
 - `assets/nkrdp_youth_scientist_template.md`: 国家重点研发计划青年科学家项目 template
 - `assets/nkrdp_task_template.md`: 国家重点研发计划课题任务书 template
 
+## Phase 6 Automation Workflows (Solicitation → Aims → Criteria → Resubmission)
+
+The following scripts automate the early and late stages of grant development.
+They generate Markdown artifacts with YAML frontmatter so that
+`scientific-orchestrator` can track the `grant` stage and route downstream steps.
+
+### Workflow Overview
+
+1. **Parse the solicitation**
+   - Input: program announcement text, Markdown file, or URL.
+   - Output: `solicitation_summary.md` with deadlines, page limits, budget limits,
+     key directions, and contacts.
+
+2. **Generate Specific Aims / research objectives**
+   - Input: topic, agency, research question, hypothesis, and aims list.
+   - Output: `specific_aims.md` formatted for NIH, NSF, NSFC, or NKRD.
+   - Optional OpenAlex literature enrichment anchors the background paragraph.
+
+3. **Draft review-criterion responses**
+   - Input: a short project summary and target agency.
+   - Output: `criteria_<agency>.md` with one section per official review criterion
+     (Intellectual Merit / Broader Impacts, Significance / Innovation / Approach,
+     科学价值 / 创新性 / 研究方案 / 研究基础, etc.).
+
+4. **Plan a resubmission**
+   - Input: previous-round reviewer comments file.
+   - Output: `resubmission_strategy.md` with severity classification,
+     section mapping, prioritized actions, and response-letter snippets.
+
+### New Scripts
+
+- `scripts/solicitation_parser.py`: Parse funding solicitations into structured metadata
+- `scripts/specific_aims.py`: Generate agency-specific Specific Aims / objectives pages
+- `scripts/criteria_driven_writer.py`: Generate paragraphs aligned with official review criteria
+- `scripts/resubmission_strategy.py`: Convert reviewer comments into a prioritized revision plan
+
+### Example Commands
+
+```bash
+# Parse a solicitation from a file or URL
+python scripts/solicitation_parser.py docs/pqr_solicitation.txt -o outputs/solicitation_summary.md
+python scripts/solicitation_parser.py https://www.nsf.gov/funding/solicitation.txt -o outputs/solicitation_summary.md
+
+# Generate NIH Specific Aims (1-page / 4-paragraph structure)
+python scripts/specific_aims.py \
+  --topic "AI-driven sub-seasonal climate prediction" \
+  --agency nih \
+  --question "How can deep learning improve sub-seasonal climate predictions?" \
+  --hypothesis "Hybrid neural-physics models reduce forecast error by 20%" \
+  --aims "Build a hybrid neural-physics model;Validate on reanalysis data;Release an open benchmark" \
+  -o outputs/specific_aims.md
+
+# Generate NSF criteria-driven narrative with OpenAlex enrichment
+python scripts/criteria_driven_writer.py \
+  --summary outputs/project_summary.md \
+  --agency nsf \
+  --topic "AI-driven sub-seasonal climate prediction" \
+  --search-openalex \
+  -o outputs/criteria_nsf.md
+
+# Generate NSFC objectives
+python scripts/specific_aims.py \
+  --topic "深度学习驱动的次季节气候预测" \
+  --agency nsfc \
+  --question "深度学习如何提升次季节气候预测精度？" \
+  --aims "构建神经-物理混合模型;利用再分析资料验证;建立开放评测基准" \
+  -o outputs/nsfc_aims.md
+
+# Build a resubmission strategy from reviewer comments
+python scripts/resubmission_strategy.py \
+  outputs/reviewer_comments.txt \
+  --agency nih \
+  --title "AI-driven sub-seasonal climate prediction" \
+  --topic "How can deep learning improve sub-seasonal climate predictions?" \
+  -o outputs/resubmission_strategy.md
+```
+
+### Prompt Templates
+
+#### Template 1 — Solicitation Parsing
+
+```text
+You are a grant-program analyst. Use scripts/solicitation_parser.py to extract:
+- Agency and program title
+- Deadline and important dates
+- Page limits and budget limits
+- Key research directions
+- Eligibility and contacts
+
+Input: {solicitation_text_or_url}
+Output: outputs/solicitation_summary.md
+
+If the URL cannot be fetched, paste the text into a file and rerun.
+```
+
+#### Template 2 — Specific Aims Generation
+
+```text
+You are an NIH/NSF/NSFC/NKRD grant writer. Use scripts/specific_aims.py to produce a
+one-page Specific Aims page (or agency-equivalent objectives page) for:
+
+Topic: {topic}
+Research question: {question}
+Hypothesis: {hypothesis}
+Aims (2-4): {aims}
+Agency: {nih|nsf|nsfc|nkrd}
+
+Use --search-openalex to include 3-5 recent papers as background anchors if internet
+access is available. Output: outputs/specific_aims.md
+```
+
+#### Template 3 — Criteria-Driven Narrative
+
+```text
+You are writing a grant narrative that directly answers every official review criterion
+for {agency}. Use scripts/criteria_driven_writer.py with:
+
+--summary: a 200-500 word project summary
+--agency: {nsf|nih|nsfc|nkrd}
+--topic: {topic}
+--search-openalex (optional)
+
+Replace every [placeholder] in outputs/criteria_<agency>.md with project-specific
+content, evidence, and citations.
+```
+
+#### Template 4 — Resubmission Strategy
+
+```text
+You are preparing an NIH A1 / NSF revised / NSFC 修改后重报 / NKRD 答辩后修改 response.
+Use scripts/resubmission_strategy.py to:
+
+1. Parse previous reviewer comments.
+2. Classify each comment as major or minor.
+3. Map comments to proposal sections.
+4. Generate a prioritized revision outline and draft response snippets.
+
+Input: outputs/reviewer_comments.txt
+Output: outputs/resubmission_strategy.md
+
+Ensure every major comment is addressed in the revised narrative or formal response letter.
+```
+
 ## Scripts and Tools
 
 - `scripts/compliance_checker.py`: Verify U.S. agency formatting requirements
 - `scripts/budget_calculator.py`: Calculate budgets with inflation and fringe
 - `scripts/deadline_tracker.py`: Track submission deadlines and milestones
 - `scripts/nsfc_compliance_checker.py`: Verify NSFC proposal compliance (title length, abstract length, section completeness, reference count, figure requirements, program-specific checks)
+- `scripts/solicitation_parser.py`: Parse funding solicitations into structured metadata
+- `scripts/specific_aims.py`: Generate agency-specific Specific Aims / objectives pages
+- `scripts/criteria_driven_writer.py`: Generate paragraphs aligned with official review criteria
+- `scripts/resubmission_strategy.py`: Convert reviewer comments into a prioritized revision plan
 
 ---
 

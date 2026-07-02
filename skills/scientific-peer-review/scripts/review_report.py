@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""
+Peer Review Report Generator
+Summarize a structured review JSON into a polished `review_report.md` artifact.
+"""
+
+import argparse
+import json
+import sys
+from datetime import date
+from pathlib import Path
+from typing import Dict, List, Optional
+
+
+def load_review(path: str) -> Dict:
+    """Load structured review JSON."""
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (json.JSONDecodeError, OSError) as exc:
+        print(f"Error loading review JSON: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+
+def summarize_strengths_weaknesses(review: Dict) -> Dict:
+    """Extract top strengths and weaknesses from dimension scores."""
+    dimensions = review.get("dimensions", {})
+    sorted_dims = sorted(
+        dimensions.items(),
+        key=lambda x: x[1].get("score", 0),
+        reverse=True,
+    )
+    strengths = []
+    weaknesses = []
+
+    for dim_id, info in sorted_dims[:3]:
+        if info.get("score", 0) >= 3.5:
+            strengths.append(f"{info['name']} (score: {info['score']}/5)")
+
+    for dim_id, info in sorted_dims[-3:]:
+        if info.get("score", 0) < 3.5:
+            weaknesses.append(f"{info['name']} (score: {info['score']}/5)")
+
+    return {"strengths": strengths, "weaknesses": weaknesses}
+
+
+def render_markdown(review: Dict, title: str, research_question: str = "") -> str:
+    """Render the full review report as Markdown with frontmatter."""
+    venue = review.get("venue", {})
+    manuscript = review.get("manuscript", {})
+    recommendation = review.get("recommendation", {})
+    dimensions = review.get("dimensions", {})
+    major = review.get("major_comments", [])
+    minor = review.get("minor_comments", [])
+    summary = summarize_strengths_weaknesses(review)
+
+    frontmatter = {
+        "title": title or "Peer Review Report",
+        "research_question": research_question or "",
+        "target_journal": venue.get("venue_name") or "",
+        "stage": "review",
+        "agent_skills_used": ["scientific-peer-review"],
+        "generated_by": "scientific-peer-review",
+        "date": review.get("generated_at", date.today().isoformat())[:10],
+        "version": "1.0",
+        "status": "draft",
+    }
+
+    fm_lines = ["---"]
+    for key, value in frontmatter.items():
+        if isinstance(value, list):
+            fm_lines.append(f"{key}:")
+            for item in value:
+                fm_lines.append(f"  - \"{item}\"")
+        else:
+            fm_lines.append(f'{key}: "{value}"')
+    fm_lines.append("---\n")
+
+    md = "\n".join(fm_lines)
+    md += f"# Peer Review Report: {title or 'Manuscript Review'}\n\n"
+    md += f"**Venue**: {venue.get('venue_name') or 'Not specified'} ({venue.get('venue_type') or 'journal'})  \n"
+    md += f"**Research type**: {manuscript.get('research_type') or 'Not specified'}  \n"
+    md += f"**Source file**: {manuscript.get('source_file') or 'N/A'}  \n"
+    md += f"**Overall score**: {review.get('overall_score', 'N/A')}/5  \n"
+    md += f"**Recommendation**: {recommendation.get('label', 'TBD')} — {recommendation.get('detail', '')}\n\n"
+
+    md += "## Summary Statement\n\n"
+    md += f"This manuscript investigates **{research_question or 'the stated research question'}**. "
+    md += f"The overall assessment is **{recommendation.get('label', 'TBD').lower()}**. "
+    md += "Key strengths and weaknesses are summarized below.\n\n"
+
+    md += "### Key Strengths\n\n"
+    for s in summary["strengths"] or ["No clearly identified strengths from automated scan."]:
+        md += f"- {s}\n"
+    md += "\n"
+
+    md += "### Key Weaknesses\n\n"
+    for w in summary["weaknesses"] or ["No clearly identified weaknesses from automated scan."]:
+        md += f"- {w}\n"
+    md += "\n"
+
+    md += "## Dimension Scores\n\n"
+    md += "| Dimension | Score / 5 | Weight | Evidence / Notes |\n"
+    md += "|---|---|---|---|\n"
+    for dim_id, info in dimensions.items():
+        evidence = "; ".join(info.get("evidence", [])) or "No automated notes."
+        md += f"| {info['name']} | {info['score']} | {info.get('weight', 1.0)} | {evidence} |\n"
+    md += "\n"
+
+    if major:
+        md += "## Major Comments\n\n"
+        for i, comment in enumerate(major, 1):
+            md += render_comment(comment, f"M{i:02d}")
+
+    if minor:
+        md += "## Minor Comments\n\n"
+        for i, comment in enumerate(minor, 1):
+            md += render_comment(comment, f"m{i:02d}")
+
+    md += "## Questions for Authors\n\n"
+    md += "1. Please confirm that all major comments have been addressed or responded to.\n"
+    md += "2. Please clarify the sample-size justification and any deviations from the pre-registered analysis plan.\n"
+    md += "3. Please provide links to deposited data and analysis code, or explain any restrictions.\n\n"
+
+    md += "## Final Recommendation\n\n"
+    md += f"**{recommendation.get('label', 'TBD')}** — {recommendation.get('detail', '')}\n\n"
+
+    md += "---\n\n"
+    md += "*This report was generated by the scientific-peer-review skill. It provides an automated first-pass review and should be reviewed by a human expert before submission to the journal.*\n"
+
+    return md
+
+
+def render_comment(comment: Dict, comment_id: str) -> str:
+    """Render a single comment."""
+    md = f"### {comment_id} — {comment.get('dimension', 'General')}\n\n"
+    md += f"**Location**: {comment.get('location', 'TBD')}\n\n"
+    md += f"**Issue**: {comment.get('issue', '')}\n\n"
+    md += f"**Suggestion**: {comment.get('suggestion', '')}\n\n"
+    return md
+
+
+def main():
+    """Command-line interface."""
+    parser = argparse.ArgumentParser(
+        description="Generate a peer-review report Markdown file from a structured review JSON.",
+        epilog="Example: python review_report.py review.json --title 'My Paper' -o review_report.md",
+    )
+    parser.add_argument(
+        "review",
+        help="Structured review JSON file produced by structured_review.py",
+    )
+    parser.add_argument(
+        "--title",
+        help="Manuscript title for frontmatter",
+    )
+    parser.add_argument(
+        "--research-question",
+        help="Research question for frontmatter",
+    )
+    parser.add_argument(
+        "--output",
+        "-o",
+        default="review_report.md",
+        help="Output Markdown file (default: review_report.md)",
+    )
+    parser.add_argument(
+        "--json",
+        help="Optional output JSON file for the report data",
+    )
+    args = parser.parse_args()
+
+    review = load_review(args.review)
+    title = args.title or review.get("manuscript", {}).get("source_file", "Manuscript")
+    md = render_markdown(review, title, args.research_question)
+
+    with open(args.output, "w", encoding="utf-8") as f:
+        f.write(md)
+    print(f"Review report saved to: {args.output}")
+
+    if args.json:
+        with open(args.json, "w", encoding="utf-8") as f:
+            json.dump(review, f, indent=2, ensure_ascii=False)
+        print(f"Report JSON saved to: {args.json}")
+
+
+if __name__ == "__main__":
+    main()

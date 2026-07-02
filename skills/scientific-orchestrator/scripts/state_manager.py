@@ -2,7 +2,6 @@
 """CRUD operations for the scientific project state file."""
 
 import json
-import os
 import sys
 import uuid
 from datetime import datetime, timezone
@@ -17,12 +16,54 @@ VALID_STAGES = [
     "design",
     "analysis",
     "manuscript",
+    "ethics",
     "review",
     "communication",
     "grant",
 ]
 
 VALID_WORKFLOW_STATUSES = ["not_started", "in_progress", "paused", "completed"]
+
+# Workflow definitions used for stage advancement and step counts.
+# Keep in sync with workflow_runner.py.
+WORKFLOW_DEFINITIONS = {
+    "paper_pipeline": [
+        "ideation",
+        "literature",
+        "design",
+        "analysis",
+        "manuscript",
+        "ethics",
+        "review",
+        "communication",
+    ],
+    "data_to_paper": [
+        "manuscript",
+        "ethics",
+        "review",
+        "communication",
+    ],
+    "paper_to_presentation": [
+        "communication",
+    ],
+    "grant_pipeline": [
+        "ideation",
+        "literature",
+        "design",
+        "ethics",
+        "grant",
+    ],
+    "quick_poster": [
+        "ideation",
+        "communication",
+    ],
+    "review_and_revise": [
+        "review",
+        "manuscript",
+        "ethics",
+        "communication",
+    ],
+}
 
 
 def now_iso() -> str:
@@ -111,12 +152,14 @@ def init_state(
             workflow: {
                 "status": "in_progress",
                 "current_step": 1,
-                "total_steps": 7,
+                "total_steps": len(WORKFLOW_DEFINITIONS.get(workflow, [])) or 7,
                 "started_at": now,
                 "completed_at": None,
             }
         },
         "artifacts": {stage: [] for stage in VALID_STAGES},
+        "transitions": [],
+        "checkpoints": [],
         "metadata": {
             "title": title,
             "description": "",
@@ -134,7 +177,14 @@ def init_state(
     return state
 
 
-def complete_stage(base_dir: Path, stage: str, project_id: str | None = None) -> dict:
+def complete_stage(
+    base_dir: Path,
+    stage: str,
+    project_id: str | None = None,
+    condition: str | None = None,
+    checkpoint: bool = False,
+    parallel: bool = False,
+) -> dict:
     """Mark a stage as complete and advance current stage."""
     state = load_state(base_dir, project_id)
 
@@ -143,24 +193,54 @@ def complete_stage(base_dir: Path, stage: str, project_id: str | None = None) ->
             f"Invalid stage: {stage}. Valid stages: {', '.join(VALID_STAGES)}"
         )
 
+    previous_stage = state.get("current_stage", "unknown")
+
     # Add to completed if not already there
     if stage not in state["completed_stages"]:
         state["completed_stages"].append(stage)
 
-    # Advance current_stage to the next in sequence
-    stage_order = VALID_STAGES
-    if stage in stage_order:
+    # Advance current_stage to the next in sequence unless this is a parallel task.
+    # Prefer the active workflow order; fall back to the global stage order.
+    if not parallel:
+        workflow_id = state.get("active_workflow")
+        workflow_stages = WORKFLOW_DEFINITIONS.get(workflow_id, [])
+        if workflow_stages and stage in workflow_stages:
+            stage_order = workflow_stages
+        else:
+            stage_order = VALID_STAGES
+
         idx = stage_order.index(stage)
         if idx + 1 < len(stage_order):
             state["current_stage"] = stage_order[idx + 1]
         else:
             state["current_stage"] = stage  # Stay at last stage
 
-    # Update workflow progress
+    # Record transition log (always, even for parallel completions)
+    transition = {
+        "from": previous_stage,
+        "to": state["current_stage"],
+        "stage_completed": stage,
+        "condition": condition or "",
+        "parallel": parallel,
+        "timestamp": now_iso(),
+    }
+    state.setdefault("transitions", []).append(transition)
+
+    # Record human confirmation checkpoint if requested
+    if checkpoint:
+        state.setdefault("checkpoints", []).append(
+            {
+                "stage": stage,
+                "confirmed_at": now_iso(),
+                "condition": condition or "",
+            }
+        )
+
+    # Update workflow progress only for sequential transitions
     workflow_id = state.get("active_workflow")
     if workflow_id and workflow_id in state.get("workflows", {}):
         wf = state["workflows"][workflow_id]
-        if wf.get("status") == "in_progress":
+        if wf.get("status") == "in_progress" and not parallel:
             wf["current_step"] = wf.get("current_step", 1) + 1
             if wf["current_step"] >= wf.get("total_steps", 1):
                 wf["status"] = "completed"
@@ -261,7 +341,7 @@ def show_state(base_dir: Path, project_id: str | None = None) -> None:
     """Print a human-readable summary of project state."""
     state = load_state(base_dir, project_id)
 
-    print(f"Project State Summary")
+    print("Project State Summary")
     print(f"{'=' * 50}")
     print(f"Project ID:    {state['project_id']}")
     print(f"Created:       {state['created_at'][:10]}")
@@ -294,6 +374,23 @@ def show_state(base_dir: Path, project_id: str | None = None) -> None:
             for art in artifacts:
                 print(f"    - {art}")
 
+    transitions = state.get("transitions", [])
+    if transitions:
+        print()
+        print(f"Transitions: {len(transitions)}")
+        for t in transitions[-5:]:
+            cond = f" [{t.get('condition')}]" if t.get("condition") else ""
+            print(
+                f"  {t.get('from')} -> {t.get('to')} ({t.get('stage_completed')}){cond}"
+            )
+
+    checkpoints = state.get("checkpoints", [])
+    if checkpoints:
+        print()
+        print(f"Checkpoints: {len(checkpoints)}")
+        for cp in checkpoints[-5:]:
+            print(f"  {cp.get('stage')} confirmed at {cp.get('confirmed_at')[:10]}")
+
 
 def main():
     import argparse
@@ -322,7 +419,9 @@ def main():
     init_parser.add_argument(
         "--target-journal", type=str, default="", help="Target journal"
     )
-    init_parser.add_argument("--deadline", type=str, default="", help="Deadline (YYYY-MM-DD)")
+    init_parser.add_argument(
+        "--deadline", type=str, default="", help="Deadline (YYYY-MM-DD)"
+    )
     init_parser.add_argument("--field", type=str, default="", help="Research field")
     init_parser.add_argument(
         "--force", action="store_true", help="Overwrite existing state"
@@ -333,6 +432,22 @@ def main():
         "complete-stage", help="Mark a stage as complete"
     )
     complete_parser.add_argument("stage", type=str, help="Stage name to complete")
+    complete_parser.add_argument(
+        "--condition",
+        type=str,
+        default=None,
+        help="Optional condition/rule that triggered this transition",
+    )
+    complete_parser.add_argument(
+        "--checkpoint",
+        action="store_true",
+        help="Record a human confirmation checkpoint for this transition",
+    )
+    complete_parser.add_argument(
+        "--parallel",
+        action="store_true",
+        help="Mark this stage as completed in parallel (do not advance current_stage)",
+    )
 
     # add-artifact
     artifact_parser = subparsers.add_parser(
@@ -393,7 +508,14 @@ def main():
             print(f"Current stage: {state['current_stage']}")
 
         elif args.command == "complete-stage":
-            state = complete_stage(base_dir, args.stage, args.project_id)
+            state = complete_stage(
+                base_dir,
+                args.stage,
+                args.project_id,
+                condition=args.condition,
+                checkpoint=args.checkpoint,
+                parallel=args.parallel,
+            )
             print(f"Stage '{args.stage}' marked complete.")
             print(f"Current stage is now: {state['current_stage']}")
 

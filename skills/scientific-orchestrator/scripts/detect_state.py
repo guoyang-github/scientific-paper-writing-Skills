@@ -2,12 +2,36 @@
 """Detect project state by scanning for artifact files in the working directory."""
 
 import json
-import os
-import re
 import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+
+from state_manager import WORKFLOW_DEFINITIONS
+
+# Stage order used for progression inference.
+STAGE_ORDER = [
+    "ideation",
+    "literature",
+    "design",
+    "analysis",
+    "manuscript",
+    "ethics",
+    "review",
+    "communication",
+    "grant",
+]
+
+# External skill manifests: manifest -> list of (stage, confidence)
+EXTERNAL_MANIFEST_RULES = {
+    "analysis_manifest.json": [("analysis", "high")],
+    "figure_manifest.json": [("manuscript", "medium"), ("analysis", "low")],
+    "schematic_manifest.json": [
+        ("design", "medium"),
+        ("manuscript", "low"),
+        ("communication", "low"),
+    ],
+}
 
 # Artifact detection rules: stage -> list of (glob_pattern, min_count, confidence_boost)
 ARTIFACT_RULES = {
@@ -20,6 +44,8 @@ ARTIFACT_RULES = {
     "literature": [
         ("literature_review.md", 1, "high"),
         ("knowledge_gaps.md", 1, "high"),
+        ("evidence_table.md", 1, "medium"),
+        ("search_strategy.md", 1, "medium"),
         ("*.bib", 10, "medium"),
         ("references/*.md", 5, "low"),
     ],
@@ -27,6 +53,8 @@ ARTIFACT_RULES = {
         ("experimental_design.md", 1, "high"),
         ("hypothesis_framework.md", 1, "high"),
         ("statistical_plan.md", 1, "medium"),
+        ("preregistration.md", 1, "medium"),
+        ("data_management_plan.md", 1, "medium"),
         ("protocol.md", 1, "medium"),
     ],
     "analysis": [
@@ -47,17 +75,23 @@ ARTIFACT_RULES = {
         ("methods.md", 1, "medium"),
         ("results.md", 1, "medium"),
         ("discussion.md", 1, "medium"),
+        ("cover_letter.md", 1, "medium"),
+        ("highlights.md", 1, "medium"),
+        ("response_letter.md", 1, "medium"),
     ],
     "review": [
         ("review_report.md", 1, "high"),
         ("reviewer_response.md", 1, "high"),
         ("revision_notes.md", 1, "high"),
+        ("revision_checklist.md", 1, "high"),
     ],
     "communication": [
         ("*.pptx", 1, "high"),
         ("poster.pdf", 1, "high"),
         ("poster.tex", 1, "high"),
         ("slides.tex", 1, "high"),
+        ("presentation_plan.md", 1, "medium"),
+        ("video_abstract_script.md", 1, "medium"),
         ("website/*", 1, "medium"),
         ("docs/*", 1, "medium"),
     ],
@@ -70,8 +104,14 @@ ARTIFACT_RULES = {
         ("timeline.md", 1, "medium"),
         ("biosketch.md", 1, "medium"),
         ("specific_aims.md", 1, "high"),
+        ("resubmission_strategy.md", 1, "medium"),
         ("project_summary.md", 1, "high"),
         ("*立项依据*.md", 1, "high"),
+    ],
+    "ethics": [
+        ("ai_disclosure_statement.md", 1, "high"),
+        ("reporting_guideline_checklist.md", 1, "high"),
+        ("citation_integrity_report.md", 1, "high"),
     ],
 }
 
@@ -100,9 +140,20 @@ def count_matches(base_dir: Path, pattern: str, min_count: int) -> tuple[int, st
     return len(matches), str(matches[0].relative_to(base_dir))
 
 
+def detect_external_manifests(base_dir: Path) -> dict[str, list[str]]:
+    """Detect external skill manifest files and return manifest -> list of stages."""
+    detected = {}
+    for manifest, mappings in EXTERNAL_MANIFEST_RULES.items():
+        path = base_dir / manifest
+        if path.exists():
+            detected[manifest] = [stage for stage, _ in mappings]
+    return detected
+
+
 def detect_stage(base_dir: Path) -> dict[str, dict]:
     """Detect which stages have artifacts in the directory."""
     detected = {}
+    external_manifests = detect_external_manifests(base_dir)
 
     for stage, rules in ARTIFACT_RULES.items():
         score = 0
@@ -116,43 +167,42 @@ def detect_stage(base_dir: Path) -> dict[str, dict]:
                     {"pattern": pattern, "count": count, "example": rep_path}
                 )
 
-        if score >= CONFIDENCE_THRESHOLD:
-            detected[stage] = {
-                "detected": True,
-                "confidence_score": score,
-                "artifacts": found_artifacts,
-            }
-        else:
-            detected[stage] = {
-                "detected": False,
-                "confidence_score": score,
-                "artifacts": found_artifacts,
-            }
+        # Boost score from external manifests mapped to this stage.
+        for manifest, stages in external_manifests.items():
+            if stage in stages:
+                confidence = max(
+                    conf
+                    for st, conf in EXTERNAL_MANIFEST_RULES[manifest]
+                    if st == stage
+                )
+                score += CONFIDENCE_WEIGHTS[confidence]
+                found_artifacts.append(
+                    {
+                        "pattern": manifest,
+                        "count": 1,
+                        "example": manifest,
+                        "source": "external_manifest",
+                    }
+                )
+
+        detected[stage] = {
+            "detected": score >= CONFIDENCE_THRESHOLD,
+            "confidence_score": score,
+            "artifacts": found_artifacts,
+        }
 
     return detected
 
 
 def infer_current_stage(detected: dict[str, dict]) -> str:
     """Infer the current project stage from detected artifacts."""
-    # Stage order for progression inference
-    stage_order = [
-        "ideation",
-        "literature",
-        "design",
-        "analysis",
-        "manuscript",
-        "review",
-        "communication",
-        "grant",
-    ]
-
-    detected_stages = [s for s in stage_order if detected.get(s, {}).get("detected")]
+    detected_stages = [s for s in STAGE_ORDER if detected.get(s, {}).get("detected")]
 
     if not detected_stages:
         return "unknown"
 
     # The "current" stage is the highest detected stage in the order
-    # (assumes progress is sequential)
+    # (assumes progress is sequential).
     return detected_stages[-1]
 
 
@@ -172,26 +222,15 @@ def reconstruct_state(base_dir: Path) -> dict:
     """Reconstruct project state from detected artifacts."""
     detected = detect_stage(base_dir)
     current_stage = infer_current_stage(detected)
+    external_manifests = detect_external_manifests(base_dir)
 
     completed_stages = []
-    stage_order = [
-        "ideation",
-        "literature",
-        "design",
-        "analysis",
-        "manuscript",
-        "review",
-        "communication",
-        "grant",
-    ]
-
-    # All stages before current are considered completed
-    if current_stage in stage_order:
-        current_idx = stage_order.index(current_stage)
-        completed_stages = stage_order[:current_idx]
+    if current_stage in STAGE_ORDER:
+        current_idx = STAGE_ORDER.index(current_stage)
+        completed_stages = STAGE_ORDER[:current_idx]
 
     # Collect artifact paths
-    artifacts = {stage: [] for stage in stage_order}
+    artifacts = {stage: [] for stage in STAGE_ORDER}
     for stage, info in detected.items():
         if info["detected"]:
             for art in info["artifacts"]:
@@ -214,6 +253,7 @@ def reconstruct_state(base_dir: Path) -> dict:
         "active_workflow": "unknown",
         "workflows": {},
         "artifacts": artifacts,
+        "external_manifests": list(external_manifests.keys()),
         "metadata": {
             "title": "",
             "description": "",
@@ -279,12 +319,12 @@ def main():
         return
 
     # Human-readable report
-    print(f"Project State Detection Report")
+    print("Project State Detection Report")
     print(f"Directory: {base_dir}")
     print(f"{'=' * 50}")
 
     if state_files:
-        print(f"\nExisting state file(s) found:")
+        print("\nExisting state file(s) found:")
         for sf in state_files:
             print(f"  - {sf.name}")
         print(
@@ -292,7 +332,7 @@ def main():
         )
 
     print(f"\nInferred current stage: {current_stage.upper()}")
-    print(f"\nStage detection details:")
+    print("\nStage detection details:")
 
     for stage in ARTIFACT_RULES:
         info = detected[stage]
@@ -300,10 +340,11 @@ def main():
         score = info["confidence_score"]
         print(f"\n  [{stage:15s}] {status:12s} (score: {score})")
         for art in info["artifacts"]:
-            print(f"    - {art['pattern']}: {art['count']} match(es)")
+            source = f" [{art.get('source', '')}]" if art.get("source") else ""
+            print(f"    - {art['pattern']}: {art['count']} match(es){source}")
 
     print(f"\n{'=' * 50}")
-    print(f"Recommended next skill: ", end="")
+    print("Recommended next skill: ", end="")
 
     skill_map = {
         "unknown": "scientific-ideation (start a new project)",
@@ -311,7 +352,8 @@ def main():
         "literature": "scientific-research-design",
         "design": "(external: data collection / analysis)",
         "analysis": "scientific-manuscript",
-        "manuscript": "scientific-peer-review",
+        "manuscript": "scientific-publishing-ethics (optional) or scientific-peer-review",
+        "ethics": "scientific-peer-review",
         "review": "scientific-communication (or submit)",
         "communication": "(project complete)",
         "grant": "(proposal submitted)",
@@ -325,7 +367,7 @@ def main():
             args.workflow: {
                 "status": "in_progress",
                 "current_step": 1,
-                "total_steps": 7,
+                "total_steps": len(WORKFLOW_DEFINITIONS.get(args.workflow, [])) or 7,
                 "started_at": state["created_at"],
                 "completed_at": None,
             }

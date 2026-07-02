@@ -8,14 +8,100 @@ allowed-tools: [Read, Write, Edit, Bash]
 
 ## Overview
 
-**Note: This skill contains no automation scripts. It is a pure knowledge/reference skill providing structured frameworks and guidelines for research design.**
-
-Scientific research design is the systematic process of generating testable hypotheses and planning rigorous studies to evaluate them. This skill integrates two essential capabilities:
+Scientific research design is the systematic process of generating testable hypotheses and planning rigorous studies to evaluate them. This skill now includes **five command-line scripts** that automate the design phase and produce orchestrator-compatible Markdown artifacts with YAML frontmatter. It still integrates two essential capabilities:
 
 1. **Hypothesis Generation** — Developing evidence-based, testable explanations from observations, exploring competing hypotheses, and formulating specific predictions
 2. **Methodological Rigor** — Evaluating and designing experiments with appropriate controls, minimizing bias, ensuring statistical validity, and applying evidence quality frameworks
 
 Apply this skill when developing hypotheses, designing experiments, critiquing study methodology, or planning research projects across scientific domains.
+
+---
+
+## Automated Design Scripts
+
+All scripts live in `skills/scientific-research-design/scripts/` and follow the project conventions: `argparse` CLI, JSON or Markdown output, graceful error handling, and free public APIs when available.
+
+| Script | Output artifact | Purpose |
+|--------|-----------------|---------|
+| `competing_hypotheses.py` | `hypothesis_framework.md` | Generate 3-5 competing hypotheses with quality scores, predictions, and optional OpenAlex evidence anchors. |
+| `causal_dag.py` | `experimental_design.md` | Produce Mermaid/Graphviz causal DAGs and recommend identification strategies. |
+| `preregistration.py` | `preregistration.md` | Emit an OSF/AsPredicted-style preregistration template. |
+| `dmp.py` | `data_management_plan.md` | Generate a funder-specific data management plan (NSF/NSFC/journal/generic). |
+| `statistical_plan.py` | `statistical_plan.md` | Build a statistical analysis plan with a power/sample-size table. |
+
+Each Markdown artifact includes the frontmatter defined in `scientific-orchestrator/references/artifact_schema.md` (`title`, `research_question`, `target_journal`, `stage: design`, `generated_by`, `date`, `version`, `status`).
+
+### Example Commands
+
+Generate a competing-hypotheses framework:
+
+```bash
+python scripts/competing_hypotheses.py \
+  --research-question "Does exercise improve cognitive function in older adults?" \
+  --num-hypotheses 5 \
+  --search-evidence \
+  --output hypothesis_framework.md
+```
+
+Build a causal DAG and identification strategy:
+
+```bash
+python scripts/causal_dag.py \
+  --research-question "Does exercise improve cognition?" \
+  --exposure Exercise \
+  --outcome Cognition \
+  --confounders "age,sex,education" \
+  --mediators "BDNF,inflammation" \
+  --output experimental_design.md
+```
+
+Draft a preregistration:
+
+```bash
+python scripts/preregistration.py \
+  --research-question "Does X reduce Y?" \
+  --hypothesis "X reduces Y by mechanism M" \
+  --primary-outcome "Y score" \
+  --planned-n 200 \
+  --output preregistration.md
+```
+
+Create a funder-specific data management plan:
+
+```bash
+python scripts/dmp.py \
+  --research-question "Does X reduce Y?" \
+  --funder nsf \
+  --data-types "survey,imaging" \
+  --repository "Zenodo" \
+  --output data_management_plan.md
+```
+
+Generate a statistical plan with power calculations:
+
+```bash
+python scripts/statistical_plan.py \
+  --research-question "Does X reduce Y?" \
+  --design "two-arm RCT" \
+  --primary-outcome "Y score" \
+  --effect-size 0.5 \
+  --planned-n 128 \
+  --output statistical_plan.md
+```
+
+All scripts support `--format json` for downstream automation and degrade gracefully when optional literature searches or calculations cannot be completed.
+
+### Prompt Templates
+
+Use these prompts when asking an agent to run the design scripts:
+
+1. **Competing hypotheses**: "For the research question `{question}`, generate a `hypothesis_framework.md` with 3-5 competing hypotheses, quality scores, and testable predictions. Optionally anchor each with evidence from OpenAlex."
+2. **Causal DAG**: "Draw a causal DAG for exposure `{exposure}` and outcome `{outcome}` and write it to `experimental_design.md`. Include confounders `{confounders}` and recommend an identification strategy."
+3. **Preregistration**: "Draft an OSF-style preregistration in `preregistration.md` for `{study_title}` with hypothesis `{hypothesis}`, primary outcome `{outcome}`, and planned N `{n}`."
+4. **Data management plan**: "Create a `{funder}` data management plan in `data_management_plan.md` for the study `{title}`."
+5. **Statistical plan**: "Generate `statistical_plan.md` for a `{design}` testing `{outcome}` with Cohen's d = `{d}` and planned N = `{n}`."
+
+---
 
 ## When to Use This Skill
 
@@ -402,6 +488,13 @@ Ensure all research designs and hypotheses meet these standards:
 - `assets/hypothesis_generation.sty` - LaTeX style package for colored boxes and formatting
 - `assets/FORMATTING_GUIDE.md` - Quick reference for formatting patterns
 
+### Scripts
+- `scripts/competing_hypotheses.py` - Generate and evaluate competing hypotheses
+- `scripts/causal_dag.py` - Generate causal DAGs and identification strategies
+- `scripts/preregistration.py` - Generate preregistration templates
+- `scripts/dmp.py` - Generate data management plans
+- `scripts/statistical_plan.py` - Generate statistical analysis plans with power tables
+
 ---
 
 ## Integration with Other Skills
@@ -409,7 +502,9 @@ Ensure all research designs and hypotheses meet these standards:
 This skill connects to the broader research workflow:
 
 - **scientific-ideation** — The hypotheses and research questions generated during ideation are the inputs that this skill designs experiments to test
-- **scientific-literature-review** — A thorough literature review informs study design, ensures novelty, and helps identify appropriate methodologies and controls
-- **scientific-manuscript** — The structure of your experimental design dictates the Methods and Results sections of the final paper
+- **scientific-literature-review** — A thorough literature review informs study design, ensures novelty, and helps identify appropriate methodologies and controls; the `competing_hypotheses.py` script can optionally search OpenAlex for evidence anchors
+- **scientific-manuscript** — The structure of your experimental design dictates the Methods and Results sections of the final paper; outputs such as `statistical_plan.md` and `experimental_design.md` feed directly into the Methods section
 - **scientific-peer-review** — Applying peer-review criteria during the design phase helps preempt reviewer concerns about methodology, bias, and statistical rigor
-- **scientific-grant-writing** — Study design directly determines budget, timeline, and personnel needs in funding proposals
+- **scientific-grant-writing** — Study design directly determines budget, timeline, and personnel needs in funding proposals; `dmp.py` and `statistical_plan.py` outputs support grant supplements
+- **scientific-orchestrator** — Design artifacts (`hypothesis_framework.md`, `experimental_design.md`, `statistical_plan.md`, `preregistration.md`, `data_management_plan.md`) are recognized by the orchestrator as `design` stage outputs and should be registered with `state_manager.py add-artifact design <path>`
+- **external data analysis / visualization skills** — This skill does not perform data analysis or produce figures; the orchestrator registry defines the hand-off to external skills, and this skill consumes their `analysis_manifest.json`/`figure_manifest.json` when moving to the manuscript stage
