@@ -14,21 +14,16 @@ WORKFLOW_DEFINITIONS = {
         "literature",
         "design",
         "analysis",
-        "visualization",
-        "illustration",
         "manuscript",
         "review",
         "communication",
     ],
     "data_to_paper": [
-        "visualization",
-        "illustration",
         "manuscript",
         "review",
         "communication",
     ],
     "paper_to_presentation": [
-        "illustration",
         "communication",
     ],
     "grant_pipeline": [
@@ -39,7 +34,6 @@ WORKFLOW_DEFINITIONS = {
     ],
     "quick_poster": [
         "ideation",
-        "illustration",
         "communication",
     ],
     "review_and_revise": [
@@ -54,9 +48,7 @@ STAGE_DEPENDENCIES = {
     "literature": ["ideation"],
     "design": ["literature"],
     "analysis": ["design"],
-    "visualization": ["analysis"],
-    "illustration": ["design"],
-    "manuscript": ["visualization"],
+    "manuscript": ["design"],
     "review": ["manuscript"],
     "communication": ["manuscript"],
     "grant": ["design"],

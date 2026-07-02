@@ -1,6 +1,6 @@
 ---
 name: scientific-orchestrator
-description: "Coordinate multi-skill research workflows across the 9 scientific writing skills. Detect project state, route to appropriate skills, track progress, and manage handoffs between ideation, literature review, research design, visualization, illustration, manuscript writing, peer review, grant writing, and scientific communication."
+description: "Coordinate multi-skill research workflows across the 7 scientific writing skills. Detect project state, route to appropriate skills, track progress, and manage handoffs between ideation, literature review, research design, manuscript writing, peer review, grant writing, and scientific communication."
 allowed-tools: [Read, Write, Edit, Bash]
 ---
 
@@ -16,7 +16,7 @@ The scientific orchestrator is the coordination hub for the research workflow. I
 2. **Skill Routing** — Route the user to the most appropriate next skill based on project state and stated intent
 3. **Workflow Management** — Track progress through pre-defined multi-skill workflows (e.g., "from idea to publication")
 
-**Note:** This skill contains lightweight coordination scripts. It delegates all substantive work to the 9 domain-specific skills.
+**Note:** This skill contains lightweight coordination scripts. It delegates all substantive work to the 7 domain-specific skills.
 
 ## When to Use This Skill
 
@@ -88,7 +88,7 @@ Each tracked project has a state file (`.scientific-project.json` in the working
     "paper_pipeline": {
       "status": "in_progress",
       "current_step": 1,
-      "total_steps": 8
+      "total_steps": 7
     }
   },
   "artifacts": {
@@ -96,8 +96,6 @@ Each tracked project has a state file (`.scientific-project.json` in the working
     "literature": [],
     "design": [],
     "analysis": [],
-    "visualization": [],
-    "illustration": [],
     "manuscript": [],
     "review": [],
     "communication": [],
@@ -123,9 +121,7 @@ Each tracked project has a state file (`.scientific-project.json` in the working
 | **literature** | scientific-literature-review | `literature_review.md`, `knowledge_gaps.md` | Research question exists | Gap analysis complete |
 | **design** | scientific-research-design | `experimental_design.md`, `hypothesis_framework.md` | Gaps identified | Protocol finalized |
 | **analysis** | (external tools) | Raw data, processed datasets | Data collected | Analysis complete |
-| **visualization** | scientific-visualization | `figures/`, `*.pdf`, `*.tiff` | Analysis results ready | Publication-ready figures |
-| **illustration** | scientific-illustration | `schematics/`, `diagrams/` | Conceptual explanation needed | Key schematics complete |
-| **manuscript** | scientific-manuscript | `manuscript.md`, `*.bib` | Figures + outline ready | Full draft complete |
+| **manuscript** | scientific-manuscript | `manuscript.md`, `*.bib` | Outline + results ready | Full draft complete |
 | **review** | scientific-peer-review | `review_report.md`, revision notes | Draft exists | Revisions addressed |
 | **communication** | scientific-communication | `slides.pptx`, `poster.pdf`, `website/` | Paper accepted or ready | Presentation delivered |
 | **grant** | scientific-grant-writing | `proposal.pdf`, `budget.xlsx`, `timeline.gantt` | Funding opportunity identified | Proposal submitted |
@@ -137,7 +133,7 @@ Workflows are ordered sequences of stages with decision gates. See `references/w
 ### 1. Paper Pipeline (Most Common)
 
 ```
-ideation → literature-review → research-design → [execution] → visualization → illustration → manuscript → peer-review → communication
+ideation → literature-review → research-design → [execution] → manuscript → peer-review → communication
 ```
 
 **Use when:** Starting from scratch with the goal of publishing a research paper.
@@ -147,7 +143,7 @@ ideation → literature-review → research-design → [execution] → visualiza
 ### 2. Data to Paper
 
 ```
-visualization → illustration → manuscript → peer-review → communication
+manuscript → peer-review → communication
 ```
 
 **Use when:** Data already collected, need to publish.
@@ -156,7 +152,7 @@ visualization → illustration → manuscript → peer-review → communication
 ### 3. Paper to Presentation
 
 ```
-illustration → communication
+communication
 ```
 
 **Use when:** Manuscript is complete or accepted, need slides/poster for a conference.
@@ -174,7 +170,7 @@ ideation → literature-review → research-design → grant-writing
 ### 5. Quick Poster
 
 ```
-ideation → illustration → communication (poster only)
+ideation → communication (poster only)
 ```
 
 **Use when:** Preliminary results for a poster session, no full paper planned yet.
@@ -198,13 +194,13 @@ peer-review → manuscript → communication
 
 ### "I have data and need to write it up"
 → **Workflow:** data_to_paper
-→ **Start stage:** visualization
-→ **First skill:** scientific-visualization (format figures) OR scientific-manuscript (if figures are ready)
+→ **Start stage:** manuscript
+→ **First skill:** scientific-manuscript
 
 ### "My paper was accepted, I need slides for a conference"
 → **Workflow:** paper_to_presentation
-→ **Start stage:** illustration
-→ **First skill:** scientific-illustration (schematics) then scientific-communication
+→ **Start stage:** communication
+→ **First skill:** scientific-communication
 
 ### "I need to write a grant proposal"
 → **Workflow:** grant_pipeline
@@ -283,15 +279,10 @@ After each skill completes, ask the user:
 **Input:** Identified gaps, analogous methods from literature
 **Action:** Use gap analysis to frame hypothesis and experimental design
 
-### research-design → visualization
+### research-design → manuscript
 **Output:** `experimental_design.md`, statistical plan
-**Input:** Analysis plan, expected figure types
-**Action:** After data collection, use visualization skill to format results per target journal
-
-### visualization + illustration → manuscript
-**Output:** Publication-ready figures, schematics
-**Input:** Figure captions, methods descriptions, results narrative
-**Action:** Embed figures into manuscript sections; reference illustration schematics in Methods/Results
+**Input:** Methods descriptions, results narrative, target journal requirements
+**Action:** Use the manuscript skill to draft Methods and Results once analysis is complete
 
 ### manuscript → peer-review
 **Output:** Complete draft manuscript
@@ -312,8 +303,6 @@ After each skill completes, ask the user:
 | `literature_review.md` | scientific-literature-review | scientific-research-design, scientific-manuscript |
 | `knowledge_gaps.md` | scientific-literature-review | scientific-ideation (refinement), scientific-research-design |
 | `experimental_design.md` | scientific-research-design | scientific-manuscript (Methods), scientific-grant-writing |
-| `figures/*.pdf` | scientific-visualization | scientific-manuscript, scientific-communication |
-| `schematics/*.png` | scientific-illustration | scientific-manuscript, scientific-communication, scientific-grant-writing |
 | `manuscript.md` | scientific-manuscript | scientific-peer-review, scientific-communication |
 | `review_report.md` | scientific-peer-review | scientific-manuscript (revisions) |
 | `slides.pptx` | scientific-communication | (final deliverable) |
@@ -332,9 +321,7 @@ After each skill completes, ask the user:
 - **scientific-ideation** — Entry point for new projects; generates research questions that seed all downstream workflows
 - **scientific-literature-review** — Provides foundational knowledge base and gap analysis for design and manuscript stages
 - **scientific-research-design** — Determines experimental structure that shapes Methods sections and grant proposals
-- **scientific-visualization** — Produces data figures consumed by manuscript and communication stages
-- **scientific-illustration** — Creates conceptual diagrams consumed by manuscript, communication, and grant stages
-- **scientific-manuscript** — Central integration point; consumes outputs from ideation, literature, design, visualization, and illustration
+- **scientific-manuscript** — Central integration point; consumes outputs from ideation, literature, and design
 - **scientific-peer-review** — Quality gate before submission; also used for revising after external reviews
 - **scientific-grant-writing** — Uses ideation, literature, and design outputs to build funding proposals
 - **scientific-communication** — Final dissemination stage; transforms manuscript content into presentations

@@ -26,22 +26,16 @@ Pre-defined multi-skill sequences for common research scenarios. Each workflow s
 [4] execution  <-- EXTERNAL: data collection, experiments, simulations
     |
     v (gate: data collected and cleaned)
-[5] visualization
-    |
-    v (gate: publication-ready figures)
-[6] illustration
-    |
-    v (gate: key schematics complete)
-[7] manuscript
+[5] manuscript
     |
     v (gate: full draft complete)
-[8] peer-review (self-critique before submission)
+[6] peer-review (self-critique before submission)
     |
     v (gate: manuscript submitted)
-[9] peer-review (external response revision)
+[7] peer-review (external response revision)
     |
     v (gate: manuscript accepted)
-[10] communication
+[8] communication
 ```
 
 ### Decision Gates
@@ -51,8 +45,7 @@ Pre-defined multi-skill sequences for common research scenarios. Each workflow s
 | After ideation | Is the research question specific and testable? | Proceed to literature | Refine with ideation skill |
 | After literature | Are the knowledge gaps genuine and addressable? | Proceed to design | Return to ideation |
 | After design | Is the protocol feasible with available resources? | Proceed to execution | Revise design or scope |
-| After execution | Are the results sufficient to support a story? | Proceed to visualization | Consider additional experiments |
-| After visualization | Do figures meet target journal standards? | Proceed to manuscript | Revise with visualization skill |
+| After execution | Are the results sufficient to support a story? | Proceed to manuscript | Consider additional experiments |
 | After manuscript | Is the draft ready for co-author review? | Proceed to self-peer-review | Continue writing |
 | After peer-review | Are there major methodological concerns? | Revise manuscript | Submit to journal |
 
@@ -64,8 +57,6 @@ Pre-defined multi-skill sequences for common research scenarios. Each workflow s
 | Literature | scientific-literature-review | 2-4 weeks | Yes (search + synthesis) |
 | Design | scientific-research-design | 1-2 weeks | Yes |
 | Execution | (external) | 3-12 months | No |
-| Visualization | scientific-visualization | 1-2 weeks | Yes |
-| Illustration | scientific-illustration | 3-5 days | Yes |
 | Manuscript | scientific-manuscript | 2-6 weeks | Yes (writing + revision) |
 | Peer Review | scientific-peer-review | 1-2 weeks | Yes |
 | Communication | scientific-communication | 3-7 days | Yes |
@@ -89,27 +80,20 @@ User can exit the workflow at any stage and resume later. Common exit points:
 ### Stage Sequence
 
 ```
-[1] visualization
-    |
-    v (gate: figures ready)
-[2] illustration (optional: if conceptual schematics needed)
-    |
-    v (gate: schematics ready or skipped)
-[3] manuscript
+[1] manuscript
     |
     v (gate: draft complete)
-[4] peer-review
+[2] peer-review
     |
     v (gate: submitted)
-[5] communication (post-acceptance)
+[3] communication (post-acceptance)
 ```
 
 ### Decision Gates
 
 | Gate | Question | If YES | If NO |
 |------|----------|--------|-------|
-| Entry | Is data analysis complete? | Begin visualization | Complete analysis first |
-| After visualization | Are figures formatted for target journal? | Proceed to manuscript | Revise figures |
+| Entry | Is data analysis complete? | Begin manuscript | Complete analysis first |
 | After manuscript | Does the story hold together? | Proceed to peer-review | Restructure or add analysis |
 
 ### Key Difference from Paper Pipeline
@@ -129,10 +113,7 @@ User can exit the workflow at any stage and resume later. Common exit points:
 ### Stage Sequence
 
 ```
-[1] illustration (optional: if new schematics needed for audience)
-    |
-    v
-[2] communication (slides, poster, or both)
+[1] communication (slides, poster, or both)
 ```
 
 ### Decision Gates
@@ -140,7 +121,6 @@ User can exit the workflow at any stage and resume later. Common exit points:
 | Gate | Question | If YES | If NO |
 |------|----------|--------|-------|
 | Entry | Is the paper content stable? | Begin | Finalize paper first |
-| Before illustration | Does the audience need conceptual background? | Create schematics | Skip to communication |
 
 ### Output Options
 - Conference slides (15-20 min presentation)
@@ -205,10 +185,7 @@ At the grant-writing stage, the workflow branches by target agency:
 [1] ideation (lightweight: frame the story)
     |
     v
-[2] illustration (key schematic)
-    |
-    v
-[3] communication (poster format)
+[2] communication (poster format)
 ```
 
 ### Decision Gates
@@ -241,7 +218,7 @@ At the grant-writing stage, the workflow branches by target agency:
 [2] manuscript (implement revisions)
     |
     v (gate: revisions complete)
-[3] communication (optional: revised figures or supplementary)
+[3] communication (optional: supplementary materials)
 ```
 
 ### Decision Gates
@@ -255,7 +232,7 @@ At the grant-writing stage, the workflow branches by target agency:
 ### Output Artifacts
 - Revised manuscript with tracked changes
 - Point-by-point response letter
-- Revised figures (if applicable)
+- Updated supplementary materials (if applicable)
 
 ---
 
@@ -264,8 +241,8 @@ At the grant-writing stage, the workflow branches by target agency:
 Users and agents can define custom workflows by combining stages. Rules:
 
 1. **Every workflow must start with a clear goal** (publish, fund, present)
-2. **Stages must respect dependencies** — manuscript cannot precede visualization
-3. **Optional stages must be explicitly marked** — use brackets: `[illustration]`
+2. **Stages must respect dependencies** — manuscript cannot precede research-design
+3. **Optional stages must be explicitly marked** — use brackets: `[communication]`
 4. **Every workflow should have at least one exit point** defined
 5. **Gate conditions should be binary** (pass/fail) for agent clarity
 
@@ -277,9 +254,7 @@ Workflow: tool_paper
 
 [1] ideation (what problem does the tool solve?)
 [2] literature-review (existing tools and their limitations)
-[3] illustration (tool architecture diagram)  [optional]
-[4] visualization (benchmark results, comparison plots)
-[5] manuscript (focus on Methods and Benchmarking)
-[6] peer-review
-[7] communication (software demo at conference)
+[3] manuscript (focus on Methods and Benchmarking)
+[4] peer-review
+[5] communication (software demo at conference)
 ```

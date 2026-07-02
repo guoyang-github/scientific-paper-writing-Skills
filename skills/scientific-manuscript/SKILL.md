@@ -25,16 +25,6 @@ This skill should be used when:
 - Searching for papers (PubMed, arXiv), verifying citations, and generating BibTeX bibliographies
 - Addressing reviewer comments and revising manuscripts
 
-## Visual Enhancement with Scientific Illustration
-
-**Recommended visual elements:** Scientific papers benefit from schematic diagrams to complement data figures. Before finalizing any document:
-1. Generate at minimum ONE schematic or diagram
-2. Prefer 2-3 figures for comprehensive papers (methods flowchart, results visualization, conceptual diagram)
-
-**How to generate figures:**
-- Use the **scientific-illustration** skill to generate AI-powered publication-quality diagrams
-- Simply describe your diagram in natural language
-
 ---
 
 # Part 1: Writing Process
@@ -631,7 +621,5 @@ This skill connects to the broader research workflow:
 
 - **scientific-literature-review** — Provides the foundational literature base, citations, and gap analysis that shape the Introduction and Discussion
 - **scientific-research-design** — The experimental design determines the Methods structure and the logical flow of Results
-- **scientific-visualization** — Data figures and plots created here are embedded into the manuscript's Results section
-- **scientific-illustration** — Conceptual diagrams and schematics clarify methodology and frameworks in the Methods and Introduction
 - **scientific-peer-review** — Apply peer-review criteria to your own manuscript before submission; this skill's checklists are a self-review tool
 - **scientific-communication** — Manuscript content can be adapted into conference presentations, posters, and slide decks

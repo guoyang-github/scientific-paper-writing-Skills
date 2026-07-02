@@ -30,24 +30,6 @@ Use this skill when:
 - Requiring verified citations and professional formatting
 - Executing comprehensive research on medical, biological, or technical topics
 
-## Visual Enhancement with Scientific Illustration
-
-**Recommended visual elements:** Literature reviews benefit from clear visual summaries. Before finalizing any document:
-1. Generate at minimum ONE schematic or diagram (e.g., PRISMA flow diagram for systematic reviews)
-2. Prefer 2-3 figures for comprehensive reviews (search strategy flowchart, thematic synthesis diagram, conceptual framework)
-
-**How to generate figures:**
-- Use the **scientific-illustration** skill to generate AI-powered publication-quality diagrams
-- Simply describe your diagram in natural language
-
-**When to add illustrations:**
-- PRISMA flow diagrams for systematic reviews
-- Literature search strategy flowcharts
-- Thematic synthesis diagrams
-- Research gap visualization maps
-- Citation network diagrams
-- Conceptual framework illustrations
-
 ---
 
 # Part 1: Core Review Methodology
@@ -363,7 +345,6 @@ Options:
 - [ ] Quality assessment completed
 - [ ] Limitations acknowledged
 - [ ] References complete and accurate
-- [ ] At least 1-2 AI-generated illustrations included
 - [ ] PDF generates without errors
 
 ---
@@ -394,8 +375,6 @@ Options:
 - **scientific-ideation**: Identify research gaps and generate new hypotheses
 - **scientific-research-design**: Translate findings into testable experiments
 - **scientific-manuscript**: Embed literature review into paper sections
-- **scientific-illustration**: Generate PRISMA diagrams and conceptual figures
-- **scientific-visualization**: Create evidence summary plots and forest plots
 
 ## Resources
 

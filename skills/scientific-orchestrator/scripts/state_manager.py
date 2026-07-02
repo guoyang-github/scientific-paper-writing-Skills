@@ -16,8 +16,6 @@ VALID_STAGES = [
     "literature",
     "design",
     "analysis",
-    "visualization",
-    "illustration",
     "manuscript",
     "review",
     "communication",
@@ -113,7 +111,7 @@ def init_state(
             workflow: {
                 "status": "in_progress",
                 "current_step": 1,
-                "total_steps": 8,
+                "total_steps": 7,
                 "started_at": now,
                 "completed_at": None,
             }
@@ -191,7 +189,7 @@ def add_artifact(
 
 
 def set_workflow(
-    base_dir: Path, workflow: str, total_steps: int = 8, project_id: str | None = None
+    base_dir: Path, workflow: str, total_steps: int = 7, project_id: str | None = None
 ) -> dict:
     """Set or switch the active workflow."""
     state = load_state(base_dir, project_id)
@@ -349,7 +347,7 @@ def main():
     )
     wf_parser.add_argument("workflow", type=str, help="Workflow ID")
     wf_parser.add_argument(
-        "--steps", type=int, default=8, help="Total steps in workflow"
+        "--steps", type=int, default=7, help="Total steps in workflow"
     )
 
     # update-metadata

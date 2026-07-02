@@ -27,40 +27,6 @@ This skill should be used when:
 - Preparing biosketches, CVs, facilities descriptions, or 人才计划申请材料
 - Applying for Chinese talent programs (Chang Jiang Scholars, Ten Thousand Talents, etc.)
 
-## Visual Enhancement with Scientific Schematics
-
-**Recommended visual elements:** Grant proposals are significantly more competitive with clear visual elements. Before finalizing any document:
-1. Generate at minimum ONE schematic or diagram (e.g., project timeline, methodology flowchart, or conceptual framework)
-2. Prefer 2-3 figures for comprehensive proposals (research workflow, Gantt chart, preliminary data visualization)
-
-**How to generate figures:**
-- Use the **scientific-illustration** skill to generate AI-powered publication-quality diagrams
-- Simply describe your desired diagram in natural language
-- The scientific-illustration skill auto-detects the best available backend to generate diagrams
-
-**How to generate schematics:**
-```bash
-python skills/scientific-illustration/scripts/generate_schematic.py "your diagram description" -o figures/output.png
-```
-
-The script will automatically:
-- Detect the best available backend (External API, Local Graphviz, or Spec fallback)
-- Generate publication-quality images with proper formatting
-- Ensure accessibility (colorblind-friendly, high contrast)
-- Save outputs in the figures/ directory
-
-**When to add schematics:**
-- Research methodology and workflow diagrams
-- Project timeline Gantt charts
-- Conceptual framework illustrations
-- System architecture diagrams (for technical proposals)
-- Experimental design flowcharts
-- Broader impacts activity diagrams
-- Collaboration network diagrams
-- Any complex concept that benefits from visualization
-
-For detailed guidance on creating schematics, refer to the scientific-illustration skill documentation.
-
 ---
 
 ## Agency-Specific Overview
@@ -1189,7 +1155,6 @@ This skill works effectively with:
 - **Literature Review**: For comprehensive background sections
 - **Peer Review**: For self-assessment before submission
 - **Research Lookup**: For finding relevant citations and prior work
-- **Data Visualization**: For creating effective figures
 
 ## Resources
 

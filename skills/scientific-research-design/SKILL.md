@@ -30,16 +30,6 @@ This skill should be used when:
 - Planning research projects or reviewing study protocols
 - Applying GRADE or Cochrane risk of bias assessments
 
-## Visual Enhancement with Scientific Illustration
-
-**Recommended visual elements:** Research design reports benefit from clear visual representations of workflows and frameworks. Before finalizing any document:
-1. Generate at minimum ONE schematic or diagram (e.g., hypothesis framework, experimental design flowchart)
-2. Prefer 2-3 figures for comprehensive reports (mechanistic pathway, prediction decision tree, study workflow)
-
-**How to generate figures:**
-- Use the **scientific-illustration** skill to generate AI-powered publication-quality diagrams
-- Simply describe your diagram in natural language
-
 ---
 
 # Part 1: Hypothesis Generation

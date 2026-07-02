@@ -304,18 +304,6 @@ Research posters are a critical medium for scientific communication at conferenc
 - Converting scientific papers into poster format
 - Preparing visual summaries of research for public engagement
 
-## AI-Powered Visual Element Generation
-
-**STANDARD WORKFLOW: Generate ALL major visual elements using AI before creating the LaTeX poster.**
-
-This is the recommended approach:
-1. Plan all visual elements needed (title, intro, methods, results, conclusions)
-2. Generate each element using scientific-illustration skill (auto-detects best backend)
-3. Assemble generated images in the LaTeX template
-4. Add text content around the visuals
-
-**Target: 60-70% of poster area should be AI-generated visuals, 30-40% text.**
-
 ## Critical: Preventing Content Overflow
 
 **⚠️ POSTERS MUST NOT HAVE TEXT OR CONTENT CUT OFF AT EDGES.**
@@ -501,8 +489,6 @@ gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 \
 # Part 3: Integration with Other Skills
 
 This skill works synergistically with:
-- **scientific-illustration** — Generate diagrams, schematics, and visual elements for slides and posters
-- **scientific-visualization** — Create data figures and plots to include in presentations
 - **scientific-manuscript** — Extract content, figures, and citations from written papers
 - **scientific-grant-writing** — Adapt grant proposals into pitch presentations
 
